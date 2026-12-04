@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1c3454">
+<meta name="robots" content="noindex,nofollow">
+<title>Bodega · L'Àncora</title>
+<style>
+  :root{--navy:#1c3454;--navy-2:#14283f;--gold:#c8963e;--gold2:#e0bd7c;--cream:#F6F1E4;--line:#2c4c73;--muted:#a8bdd6;--red:#c0483a;--green:#2f6b4f;--amber:#b07a12}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--navy);color:var(--cream);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+  .wrap{max-width:640px;margin:0 auto;padding:0 14px calc(40px + env(safe-area-inset-bottom,0px))}
+  header{text-align:center;padding:26px 10px 16px;border-bottom:1px solid var(--line)}
+  header img{height:70px;width:auto;display:block;margin:0 auto}
+  header h1{font-family:ui-serif,Georgia,serif;font-size:24px;margin:10px 0 2px}
+  header p{margin:0;color:var(--muted);font-size:13px;line-height:1.45}
+  .card{background:var(--navy-2);border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:20px}
+  .center{text-align:center}
+  .btn{display:inline-block;border:0;border-radius:14px;padding:16px 22px;font-size:17px;font-weight:700;cursor:pointer}
+  .btn-gold{background:var(--gold);color:var(--navy)}
+  .btn-ghost{background:none;border:1px solid var(--line);color:var(--muted);font-size:14px;padding:10px 14px}
+  .err{color:#ff9b8f;font-size:14px;margin-top:12px}
+  .bar{position:sticky;top:0;z-index:5;background:var(--navy);padding:12px 0 8px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);background:var(--navy-2);color:var(--cream);border-radius:999px;padding:9px 14px;font-size:14px;cursor:pointer;min-height:42px}
+  .chip b{font-size:17px;margin-right:4px;color:var(--gold2)}
+  .chip.on{background:var(--gold);border-color:var(--gold);color:var(--navy)}.chip.on b{color:var(--navy)}
+  input[type=search]{width:100%;margin-top:10px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--navy-2);color:var(--cream);font-size:17px}
+  .sec{margin:22px 4px 8px;color:var(--gold2);font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;display:flex;justify-content:space-between}
+  .sec small{color:var(--muted);letter-spacing:0;text-transform:none;font-weight:500}
+  .row{background:var(--navy-2);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center}
+  .row.si{border-left-color:#3f9a6e}.row.no{border-left-color:var(--red);opacity:.75}.row.no .n{text-decoration:line-through}.row.revisar{border-left-color:var(--amber)}
+  .n{font-size:16.5px;line-height:1.3;font-weight:600}.m{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .tag{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px;margin-left:6px;background:var(--gold);color:var(--navy);vertical-align:2px}
+  .seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .seg button{border:0;background:none;color:var(--muted);min-height:50px;min-width:56px;padding:0 10px;font-size:14px;font-weight:800;cursor:pointer}
+  .seg button+button{border-left:1px solid var(--line)}
+  .seg .on[data-v=si]{background:var(--green);color:#fff}.seg .on[data-v=no]{background:var(--red);color:#fff}.seg .on[data-v=revisar]{background:var(--amber);color:#fff}
+  .note{grid-column:1/-1;color:var(--gold2);font-size:13px}
+  .pvp{width:130px;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px;background:var(--navy);color:var(--cream)}
+  .del{border:0;background:none;color:#ff9b8f;font-size:13px;padding:6px 0;cursor:pointer;text-align:left}
+  .f{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .f label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;color:var(--muted)}
+  .f .w{grid-column:1/-1}
+  .f input,.f select{border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;background:var(--navy);color:var(--cream);min-height:48px}
+  .add{width:100%;margin-top:14px}
+  .foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:26px;color:var(--muted);font-size:12px;line-height:1.5}
+  .foot a{color:var(--gold2)}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--gold);color:var(--navy);padding:12px 18px;border-radius:12px;font-weight:700;display:none;z-index:9}
+  @media(max-width:460px){.f{grid-template-columns:1fr}.seg button{min-width:48px;padding:0 8px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="https://raw.githubusercontent.com/Ancoraroses/lancora-media/main/brand/logo-vertical.png" alt="L'Àncora Bar Restaurant">
+    <h1>Bodega · vinos disponibles</h1>
+    <p>Marca lo que hay en bodega. «No hay» y «?» desaparecen de la carta de vinos del cliente al momento.</p>
+  </header>
+
+  <div id="gate" class="card center" hidden>
+    <p>Entra con la cuenta de Google del restaurante.<br>Solo hace falta la primera vez en este móvil.</p>
+    <button class="btn btn-gold" id="login">Entrar</button>
+    <div class="err" id="gateErr" hidden></div>
+  </div>
+
+  <div id="panel" hidden>
+    <div class="bar">
+      <div class="chips" id="cnt"></div>
+      <input type="search" id="q" placeholder="Buscar vino, bodega o DO…" autocomplete="off">
+    </div>
+    <div id="list"><p style="color:var(--muted);text-align:center;margin-top:30px">Cargando bodega…</p></div>
+
+    <div class="card">
+      <div class="n" style="font-family:ui-serif,Georgia,serif;font-size:21px">Añadir referencia nueva</div>
+      <p class="m" style="margin:4px 0 14px">Con nombre, tipo y PVP botella ya sale en la carta. Uvas, nota de cata y maridaje los completa Claude.</p>
+      <form class="f" id="f" onsubmit="return false">
+        <label class="w">Nombre del vino *<input name="nombre" required autocomplete="off"></label>
+        <label>Bodega<input name="bodega" autocomplete="off"></label>
+        <label>Tipo<select name="tipo"><option value="blanc">Blanco</option><option value="rosat">Rosado</option><option value="negre">Tinto</option><option value="escumos">Espumoso</option><option value="dolc">Dulce / vermut</option></select></label>
+        <label>Denominación<input name="do" placeholder="DO Empordà" autocomplete="off"></label>
+        <label>Uvas<input name="uvas" autocomplete="off"></label>
+        <label>PVP botella<input name="botella" inputmode="decimal" placeholder="24,50"></label>
+        <label>PVP copa<input name="copa" inputmode="decimal" placeholder="opcional"></label>
+        <label class="w">Nota para Claude<input name="nota" autocomplete="off" placeholder="p. ej. solo mágnum, añada nueva…"></label>
+      </form>
+      <button class="btn btn-gold add" id="add">Añadir a la bodega</button>
+    </div>
+
+    <div class="foot"><span><a href="https://ancoraroses.github.io/lancora-carta-bebidas/lancora-carta-vins.html" target="_blank">Ver la carta del cliente →</a></span><button class="btn btn-ghost" id="logout">Salir</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+(function(){
+  firebase.initializeApp({
+    apiKey:"AIzaSyBwfoTj5OONhFtdyvl4STHvkB2nOLO2hWk",
+    authDomain:"lancora-social.firebaseapp.com",
+    databaseURL:"https://lancora-social-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId:"lancora-social",
+    storageBucket:"lancora-social.firebasestorage.app",
+    messagingSenderId:"453756091430",
+    appId:"1:453756091430:web:f5b236a7c17eb5ddfd3ae7"
+  });
+  const STAFF_EMAILS=["ancoraroses@gmail.com"];
+  const CSV_URL="https://ancoraroses.github.io/lancora-carta-bebidas/vinos.csv";
+  const ROOT="carta-estado";
+  const SEED={"_vinos":{"V001":{"e":"si"},"V002":{"e":"revisar","nota":"Pusiste «Mar»: ¿es Mar Endins o Mas Oller Mar Blanc?"},"V003":{"e":"si"},"V004":{"e":"si"},"V005":{"e":"no"},"V006":{"e":"si"},"V007":{"e":"no"},"V008":{"e":"si"},"V009":{"e":"no"},"V010":{"e":"no"},"V011":{"e":"si"},"V012":{"e":"no"},"V013":{"e":"si"},"V014":{"e":"no"},"V015":{"e":"si"},"V016":{"e":"no"},"V017":{"e":"si"},"V018":{"e":"si"},"V019":{"e":"si"},"V020":{"e":"si"},"V021":{"e":"si"},"V022":{"e":"si"},"V023":{"e":"si"},"V024":{"e":"no"},"V025":{"e":"si"},"V026":{"e":"no"},"V027":{"e":"si"},"V028":{"e":"si"},"V029":{"e":"si"},"V030":{"e":"si"},"V031":{"e":"no"},"V032":{"e":"no"},"V081":{"e":"si"},"V033":{"e":"no"},"V034":{"e":"no"},"V035":{"e":"no"},"V036":{"e":"revisar","nota":"Pusiste «Viña Esmeralda»: he marcado el blanco. ¿Hay también rosado?"},"V037":{"e":"si"},"V038":{"e":"no"},"V039":{"e":"no"},"V040":{"e":"no"},"V041":{"e":"si"},"V042":{"e":"no"},"V043":{"e":"no"},"V044":{"e":"no"},"V045":{"e":"si"},"V046":{"e":"si"},"V047":{"e":"si"},"V048":{"e":"no"},"V049":{"e":"si"},"V050":{"e":"no"},"V051":{"e":"no"},"V052":{"e":"si"},"V053":{"e":"no"},"V054":{"e":"si"},"V055":{"e":"no"},"V056":{"e":"si"},"V057":{"e":"si"},"V058":{"e":"no"},"V059":{"e":"no"},"V060":{"e":"no"},"V061":{"e":"si"},"V062":{"e":"si"},"V063":{"e":"si"},"V064":{"e":"si"},"V065":{"e":"si"},"V066":{"e":"no"},"V082":{"e":"si"},"V067":{"e":"no"},"V068":{"e":"si"},"V069":{"e":"no"},"V070":{"e":"no"},"V071":{"e":"si"},"V072":{"e":"si"},"V073":{"e":"si"},"V074":{"e":"si"},"V083":{"e":"si"},"V075":{"e":"no"},"V076":{"e":"no"},"V077":{"e":"si"},"V078":{"e":"si"},"V079":{"e":"si"},"V080":{"e":"si"}},"_vinosNuevos":{"n_marrecbl":{"nombre":"Marrec Blanc","tipo":"blanc","e":"si","nota":"Falta PVP.","t":1796392000000},"n_marrecng":{"nombre":"Marrec Negre","tipo":"negre","e":"si","nota":"Falta PVP.","t":1796392000001},"n_nivarius":{"nombre":"Nivarius Edición Limitada","bodega":"Nivarius","do":"DOCa Rioja","tipo":"blanc","e":"si","nota":"Falta PVP. Has marcado también Ramón Bilbao Edición Limitada: si es el mismo, quita esta referencia.","t":1796392000002},"n_closesvent":{"nombre":"Clos es Vent","tipo":"negre","e":"si","nota":"Falta PVP. Has marcado Terra de Vents: si es el mismo, quita esta referencia.","t":1796392000003},"n_masrodo":{"nombre":"Mas Rodó Riesling","bodega":"Mas Rodó","do":"DO Penedès","uvas":"Riesling","tipo":"blanc","e":"si","nota":"Falta PVP.","t":1796392000004},"n_vinareal":{"nombre":"Viña Real Especial Gran Reserva","bodega":"CVNE","do":"DOCa Rioja","tipo":"negre","e":"si","nota":"Falta PVP.","t":1796392000005}}};
+  const TIP=[["blanc","Blancos"],["rosat","Rosados"],["negre","Tintos"],["escumos","Espumosos"],["dolc","Dulces, vermuts y sangrías"]];
+  const auth=firebase.auth(), db=firebase.database();
+  auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  let BASE=[],EST={},NUE={},filt='todos';
+
+  function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',1800)}
+  function isStaff(u){return !!(u&&u.email&&STAFF_EMAILS.includes(u.email.toLowerCase()))}
+
+  $('login').onclick=async()=>{
+    $('gateErr').hidden=true;
+    const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+    try{await auth.signInWithPopup(p)}catch(e){
+      if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-environment'))auth.signInWithRedirect(p);
+      else if(!(e&&e.code==='auth/popup-closed-by-user')){$('gateErr').textContent='No se ha podido entrar ('+(e&&e.code||e)+')';$('gateErr').hidden=false}
+    }
+  };
+  $('logout').onclick=()=>auth.signOut();
+  auth.onAuthStateChanged(u=>{
+    const ok=isStaff(u);
+    $('gate').hidden=ok;$('panel').hidden=!ok;
+    if(u&&!ok){$('gateErr').textContent='La cuenta '+(u.email||'')+' no tiene acceso. Entra con la del restaurante.';$('gateErr').hidden=false}
+    if(ok)start();
+  });
+
+  function parseCSV(text){
+    const out=[];let row=[],cur='',q=false;
+    for(let i=0;i<text.length;i++){const c=text[i];
+      if(q){if(c==='"'){if(text[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}
+      else if(c==='"')q=true;else if(c===','){row.push(cur);cur=''}
+      else if(c==='\n'){row.push(cur);out.push(row);row=[];cur=''}else if(c!=='\r')cur+=c}
+    if(cur!==''||row.length){row.push(cur);out.push(row)}
+    const head=out.shift().map(h=>h.trim());
+    return out.filter(r=>r.length>1).map(r=>Object.fromEntries(head.map((h,i)=>[h,(r[i]||'').trim()])));
+  }
+
+  let started=false;
+  async function start(){
+    if(started)return;started=true;
+    try{BASE=parseCSV(await (await fetch(CSV_URL+'?t='+Date.now(),{cache:'no-store'})).text()).filter(r=>r.id&&r.nombre)}
+    catch(e){$('list').innerHTML='<p class="err">No se ha podido cargar la lista de vinos. Revisa la conexión y recarga.</p>';return}
+    let seeded=false;
+    db.ref(ROOT+'/_vinos').on('value',s=>{
+      EST=s.val()||{};
+      if(!s.exists()&&!seeded){seeded=true;db.ref(ROOT).update(SEED).catch(()=>{});}
+      draw();
+    },e=>{$('list').innerHTML='<p class="err">Sin permiso para leer la bodega ('+(e&&e.code||e)+').</p>'});
+    db.ref(ROOT+'/_vinosNuevos').on('value',s=>{NUE=s.val()||{};draw()});
+  }
+
+  function all(){
+    const a=BASE.map(w=>{const e=EST[w.id]||{};return Object.assign({},w,{e:e.e||'si',nota:e.nota||''})});
+    Object.keys(NUE).forEach(k=>{const v=NUE[k];if(v)a.push(Object.assign({},v,{id:'N:'+k,nuevo:true,e:v.e||'si'}))});
+    return a;
+  }
+  function row(w){
+    const meta=[w.bodega,w.do||w.zona,w.botella&&('bot. '+w.botella),w.copa&&('copa '+w.copa),w.magnum&&('mágnum '+w.magnum)].filter(Boolean).map(esc).join(' · ');
+    const b=(v,l)=>'<button data-id="'+esc(w.id)+'" data-v="'+v+'" class="'+(w.e===v?'on':'')+'">'+l+'</button>';
+    return '<div class="row '+esc(w.e)+'"><div><div class="n">'+esc(w.nombre)+(w.nuevo?'<span class="tag">NUEVO</span>':'')+'</div><div class="m">'+(meta||'Sin datos todavía')+'</div>'+
+      (w.nuevo?'<div style="display:flex;gap:8px;align-items:center;margin-top:6px"><input class="pvp" data-pvp="'+esc(w.id)+'" value="'+esc(w.botella||'')+'" inputmode="decimal" placeholder="PVP botella" aria-label="PVP botella"><button class="del" data-del="'+esc(w.id)+'">Quitar</button></div>':'')+'</div>'+
+      '<div class="seg" role="group" aria-label="Disponibilidad">'+b('si','HAY')+b('no','NO')+b('revisar','?')+'</div>'+
+      (w.nota?'<div class="note">'+esc(w.nota)+'</div>':'')+'</div>';
+  }
+  function draw(){
+    if(!BASE.length)return;
+    const a=all(),c={si:0,no:0,revisar:0};a.forEach(w=>c[w.e]=(c[w.e]||0)+1);
+    $('cnt').innerHTML=[['todos','Todos',a.length],['si','Hay',c.si],['no','No hay',c.no],['revisar','Revisar',c.revisar]]
+      .map(x=>'<button class="chip'+(filt===x[0]?' on':'')+'" data-f="'+x[0]+'"><b>'+x[2]+'</b>'+x[1]+'</button>').join('');
+    const q=norm($('q').value);
+    const v=a.filter(w=>(filt==='todos'||w.e===filt)&&(!q||norm([w.nombre,w.bodega,w.do,w.zona].join(' ')).includes(q)));
+    const html=TIP.map(t=>{const g=v.filter(w=>(w.tipo||'blanc')===t[0]);if(!g.length)return'';
+      return '<div class="sec">'+t[1]+'<small>'+g.filter(w=>w.e==='si').length+' de '+g.length+' en bodega</small></div>'+g.map(row).join('')}).join('');
+    $('list').innerHTML=html||'<p style="color:var(--muted);text-align:center">Ningún vino coincide.</p>';
+  }
+
+  document.addEventListener('click',e=>{
+    const f=e.target.closest('[data-f]');if(f){filt=f.dataset.f;draw();return}
+    const d=e.target.closest('[data-del]');if(d){const k=d.dataset.del.slice(2);
+      db.ref(ROOT+'/_vinosNuevos/'+k).remove().then(()=>toast('Referencia quitada')).catch(err=>toast('Error: '+(err&&err.code||err)));return}
+    const b=e.target.closest('button[data-v]');if(!b)return;
+    const id=b.dataset.id,v=b.dataset.v;
+    const path=id.indexOf('N:')===0?ROOT+'/_vinosNuevos/'+id.slice(2):ROOT+'/_vinos/'+id;
+    db.ref(path).update({e:v,t:firebase.database.ServerValue.TIMESTAMP})
+      .then(()=>toast(v==='si'?'Disponible':v==='no'?'Fuera de la carta':'Marcado para revisar'))
+      .catch(err=>toast('Error: '+(err&&err.code||err)));
+  });
+  document.addEventListener('change',e=>{const i=e.target.closest('[data-pvp]');if(!i)return;
+    db.ref(ROOT+'/_vinosNuevos/'+i.dataset.pvp.slice(2)).update({botella:i.value.trim(),t:firebase.database.ServerValue.TIMESTAMP})
+      .then(()=>toast(i.value.trim()?'Precio guardado: ya sale en la carta':'Precio quitado')).catch(err=>toast('Error: '+(err&&err.code||err)));});
+  $('q').addEventListener('input',draw);
+  $('add').onclick=()=>{
+    const fm=$('f'),o={};Array.prototype.forEach.call(fm.elements,el=>{if(el.name)o[el.name]=String(el.value).trim()});
+    if(!o.nombre){fm.elements.nombre.focus();return}
+    o.e='si';o.t=firebase.database.ServerValue.TIMESTAMP;
+    db.ref(ROOT+'/_vinosNuevos').push(o).then(()=>{fm.reset();filt='todos';toast(o.botella?'Añadido: ya sale en la carta':'Añadido (pon el PVP para que salga en la carta)')})
+      .catch(err=>toast('Error: '+(err&&err.code||err)));
+  };
+})();
+</script>
+</body>
+</html>
