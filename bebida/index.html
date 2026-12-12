@@ -37,6 +37,12 @@
   .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--warn); display: inline-block; }
   .dot.ok { background: var(--ok); }
   .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .tab { border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 12px; padding: 8px 10px; min-height: 48px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; }
+  .tab b { font-size: .86rem; }
+  .tabsub { font-size: .74rem; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .tab.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .tab.on .tabsub { color: #f3dede; }
   .ghost { border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 10px; padding: 9px 13px; font-size: .85rem; font-weight: 600; min-height: 40px; }
 
   /* Layout adaptable */
@@ -117,7 +123,14 @@ import { getDatabase, ref, onValue, runTransaction, set, update, push } from "ht
 
 const app = initializeApp({ databaseURL: "https://lancora-social-default-rtdb.europe-west1.firebasedatabase.app" });
 const db = getDatabase(app);
-const EVT = ref(db, "bebida/actual");
+/* Dos controles a la vez (12/12/2026): ?c=2 abre el segundo. El 1 sigue en "bebida/actual". */
+const SLOTS = [{ n: 1, path: "bebida/actual" }, { n: 2, path: "bebida/actual2" }];
+const qs = new URLSearchParams(location.search);
+let slotN = Number(qs.get("c")) || Number((() => { try { return localStorage.getItem("bebidaSlot"); } catch (e) { return 0; } })()) || 1;
+if (!SLOTS.some(s => s.n === slotN)) slotN = 1;
+try { localStorage.setItem("bebidaSlot", String(slotN)); } catch (e) {}
+const BASE = SLOTS.find(s => s.n === slotN).path;
+const EVT = ref(db, BASE);
 
 const CATS = [
   { key: "vino_botella", label: "Botella de vino", emoji: "🍾", cost: 3, color: "--c-botella" },
@@ -163,6 +176,19 @@ R.actions = h("div", { class: "actions", hidden: true },
   h("button", { class: "ghost", text: "+ Créditos", onclick: openCredits }),
   h("button", { class: "ghost", text: "Nuevo", onclick: openNew })
 );
+R.tabs = h("nav", { class: "tabs" }, SLOTS.map(sl => {
+  const b = h("button", { class: "tab" + (sl.n === slotN ? " on" : ""), onclick: () => {
+    if (sl.n === slotN) return;
+    try { localStorage.setItem("bebidaSlot", String(sl.n)); } catch (e) {}
+    location.search = "?c=" + sl.n;
+  } }, h("b", { text: "Control " + sl.n }), h("span", { class: "tabsub", text: "…" }));
+  onValue(ref(db, sl.path), s => {
+    const v = s.val();
+    b.lastChild.textContent = v ? ((v.name || "Sin nombre") + " · " + (Number(v.people) || 0) + " p.") : "libre";
+  });
+  return b;
+}));
+root.append(R.tabs);
 root.append(h("header", { class: "top" },
   h("div", { class: "ttl" }, R.title, h("div", { class: "sub" }, R.people, R.dot, R.conn)),
   R.actions
@@ -306,7 +332,7 @@ function fail() {
 
 function bump(key, isExtra, delta) {
   if (!ev) return;
-  const path = "bebida/actual/" + (isExtra ? "extra" : "counts") + "/" + key;
+  const path = BASE + "/" + (isExtra ? "extra" : "counts") + "/" + key;
   myLog.push({ kind: "count", path, delta });
   if (myLog.length > 80) myLog.shift();
   paintUndo();
@@ -318,7 +344,7 @@ function addCredits(n) {
   myLog.push({ kind: "credit", amount: n });
   if (myLog.length > 80) myLog.shift();
   paintUndo();
-  runTransaction(ref(db, "bebida/actual/extraCredits"), v => Math.max(0, (Number(v) || 0) + n)).catch(fail);
+  runTransaction(ref(db, BASE + "/extraCredits"), v => Math.max(0, (Number(v) || 0) + n)).catch(fail);
 }
 
 function undo() {
@@ -326,7 +352,7 @@ function undo() {
   if (!last) return;
   paintUndo();
   if (last.kind === "credit") {
-    runTransaction(ref(db, "bebida/actual/extraCredits"), v => Math.max(0, (Number(v) || 0) - last.amount)).catch(fail);
+    runTransaction(ref(db, BASE + "/extraCredits"), v => Math.max(0, (Number(v) || 0) - last.amount)).catch(fail);
   } else {
     runTransaction(ref(db, last.path), v => Math.max(0, (Number(v) || 0) - last.delta)).catch(fail);
   }
