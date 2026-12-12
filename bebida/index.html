@@ -37,12 +37,14 @@
   .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--warn); display: inline-block; }
   .dot.ok { background: var(--ok); }
   .actions { display: flex; gap: 8px; flex-wrap: wrap; }
-  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .tabs { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-bottom: 12px; }
   .tab { border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 12px; padding: 8px 10px; min-height: 48px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; }
   .tab b { font-size: .86rem; }
   .tabsub { font-size: .74rem; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .tab.on { background: var(--accent); border-color: var(--accent); color: #fff; }
   .tab.on .tabsub { color: #f3dede; }
+  .tab b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .tab.add { border-style: dashed; color: var(--accent); }
   .ghost { border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 10px; padding: 9px 13px; font-size: .85rem; font-weight: 600; min-height: 40px; }
 
   /* Layout adaptable */
@@ -123,8 +125,9 @@ import { getDatabase, ref, onValue, runTransaction, set, update, push } from "ht
 
 const app = initializeApp({ databaseURL: "https://lancora-social-default-rtdb.europe-west1.firebasedatabase.app" });
 const db = getDatabase(app);
-/* Dos controles a la vez (12/12/2026): ?c=2 abre el segundo. El 1 sigue en "bebida/actual". */
-const SLOTS = [{ n: 1, path: "bebida/actual" }, { n: 2, path: "bebida/actual2" }];
+/* Varios grupos a la vez (12/12/2026): ?c=N abre el grupo N. El 1 sigue en "bebida/actual", el resto en "bebida/actualN". */
+const MAX_SLOTS = 10;
+const SLOTS = Array.from({ length: MAX_SLOTS }, (_, i) => ({ n: i + 1, path: i ? "bebida/actual" + (i + 1) : "bebida/actual" }));
 const qs = new URLSearchParams(location.search);
 let slotN = Number(qs.get("c")) || Number((() => { try { return localStorage.getItem("bebidaSlot"); } catch (e) { return 0; } })()) || 1;
 if (!SLOTS.some(s => s.n === slotN)) slotN = 1;
@@ -174,20 +177,38 @@ R.conn = h("span");
 R.actions = h("div", { class: "actions", hidden: true },
   h("button", { class: "ghost", text: "Editar", onclick: openEdit }),
   h("button", { class: "ghost", text: "+ Créditos", onclick: openCredits }),
-  h("button", { class: "ghost", text: "Nuevo", onclick: openNew })
+  h("button", { class: "ghost", text: "Nuevo", onclick: openNew }),
+  h("button", { class: "ghost", text: "Cerrar grupo", onclick: openClose })
 );
-R.tabs = h("nav", { class: "tabs" }, SLOTS.map(sl => {
-  const b = h("button", { class: "tab" + (sl.n === slotN ? " on" : ""), onclick: () => {
-    if (sl.n === slotN) return;
-    try { localStorage.setItem("bebidaSlot", String(sl.n)); } catch (e) {}
-    location.search = "?c=" + sl.n;
-  } }, h("b", { text: "Control " + sl.n }), h("span", { class: "tabsub", text: "…" }));
-  onValue(ref(db, sl.path), s => {
-    const v = s.val();
-    b.lastChild.textContent = v ? ((v.name || "Sin nombre") + " · " + (Number(v.people) || 0) + " p.") : "libre";
-  });
-  return b;
-}));
+const slotVal = {};
+const slotSeen = {};
+R.tabs = h("nav", { class: "tabs" });
+function goSlot(n) {
+  if (n === slotN) return;
+  try { localStorage.setItem("bebidaSlot", String(n)); } catch (e) {}
+  location.search = "?c=" + n;
+}
+function paintTabs() {
+  const kids = [];
+  for (const sl of SLOTS) {
+    const v = slotVal[sl.n];
+    if (!v && sl.n !== slotN) continue;
+    const label = v ? ((v.name || "").trim() || "Sin nombre").toUpperCase() : "NUEVO GRUPO";
+    const sub = v ? (Number(v.people) || 0) + " personas" : "libre";
+    kids.push(h("button", { class: "tab" + (sl.n === slotN ? " on" : ""), onclick: () => goSlot(sl.n) },
+      h("b", { text: label }), h("span", { class: "tabsub", text: sub })));
+  }
+  const allSeen = SLOTS.every(sl => slotSeen[sl.n]);
+  const free = SLOTS.find(sl => !slotVal[sl.n] && sl.n !== slotN);
+  const curFree = !slotVal[slotN];
+  if (allSeen && free && !curFree) {
+    kids.push(h("button", { class: "tab add", onclick: () => goSlot(free.n) },
+      h("b", { text: "+ GRUPO" }), h("span", { class: "tabsub", text: "abrir otro control" })));
+  }
+  R.tabs.replaceChildren(...kids);
+}
+for (const sl of SLOTS) onValue(ref(db, sl.path), s => { slotVal[sl.n] = s.val(); slotSeen[sl.n] = true; paintTabs(); });
+paintTabs();
 root.append(R.tabs);
 root.append(h("header", { class: "top" },
   h("div", { class: "ttl" }, R.title, h("div", { class: "sub" }, R.people, R.dot, R.conn)),
@@ -287,7 +308,7 @@ function paint() {
   const over = remaining < 0;
   const pct = total > 0 ? Math.min(100, Math.max(0, used / total * 100)) : 0;
 
-  R.title.textContent = ev.name || "Evento sin nombre";
+  R.title.textContent = ((ev.name || "").trim() || "Evento sin nombre").toUpperCase();
   R.people.textContent = people + " personas ·";
   R.big.textContent = (over ? "−" : "") + Math.abs(remaining) + " cr.";
   R.bigLbl.textContent = over ? "excedido sobre lo incluido" : "incluido restante";
@@ -364,7 +385,7 @@ function startEvent(name, people) {
   const extra = {};
   EXTRA.forEach(c => extra[c.key] = 0);
   const now = Date.now();
-  if (ev) push(ref(db, "bebida/historial"), { ...ev, cerradoEn: now }).catch(fail);
+  if (ev) push(ref(db, "bebida/historial"), { ...ev, control: slotN, cerradoEn: now }).catch(fail);
   set(EVT, { id: now, name, people, extraCredits: 0, counts: zero, extra, createdAt: now }).catch(fail);
 }
 
@@ -431,6 +452,23 @@ function openCredits() {
         const n = parseInt(v.n, 10);
         if (!n) return false;
         addCredits(n);
+      } }
+    ]
+  });
+}
+
+function openClose() {
+  if (!ev) return;
+  modal({
+    title: "Cerrar " + ((ev.name || "").trim() || "este grupo").toUpperCase(),
+    note: "Se archiva con sus contadores y el control queda libre para otro grupo, en TODOS los dispositivos.",
+    actions: [
+      { label: "Cancelar" },
+      { label: "Archivar y cerrar", kind: "primary", run: () => {
+        push(ref(db, "bebida/historial"), { ...ev, control: slotN, cerradoEn: Date.now() })
+          .then(() => set(EVT, null))
+          .then(() => { if (slotN !== 1) { const other = SLOTS.find(sl => slotVal[sl.n] && sl.n !== slotN); goSlot(other ? other.n : 1); } })
+          .catch(fail);
       } }
     ]
   });
