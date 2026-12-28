@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1c3454">
+<meta name="robots" content="noindex,nofollow">
+<title>Inventario de bebidas · L'Àncora</title>
+<link rel="stylesheet" href="../comun/base.css">
+<style>
+.sitio{width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;margin-top:12px;display:flex;align-items:center;gap:14px;font-size:19px;font-weight:700;min-height:84px}
+.sitio i{font-style:normal;font-size:32px}.sitio span{flex:1}.sitio small{display:block;font-weight:500;font-size:14px;color:var(--muted);margin-top:3px}
+.sitio.fin{border-color:var(--green);background:#eef6f0}
+.bar{position:sticky;top:68px;z-index:5;background:var(--cream);padding:10px 0 8px}
+input[type=search],.txt{width:100%;padding:14px 16px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);font-size:18px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:9px 15px;font-size:15px;font-weight:600;min-height:44px}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.it{background:var(--card);border:1px solid var(--line);border-left:7px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
+.it.ok{border-left-color:var(--green)}
+.it .n{font-size:18px;font-weight:700;line-height:1.25;display:flex;justify-content:space-between;gap:10px}
+.it .n b{color:var(--green);white-space:nowrap}
+.cs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}.cs.uno{grid-template-columns:1fr}
+.c label{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--muted);margin-bottom:4px}
+.st{display:grid;grid-template-columns:52px 1fr 52px;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.st button{border:0;background:var(--soft);font-size:26px;font-weight:700;min-height:52px}
+.st input{border:0;width:100%;text-align:center;font-size:22px;font-weight:700;color:var(--ink);background:none;min-width:0}
+.op{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.op button{border:2px solid var(--line);background:#fff;border-radius:10px;min-height:44px;min-width:48px;font-weight:700;font-size:16px;color:var(--ink)}
+.op button.on{background:var(--gold);border-color:var(--gold)}
+.op.falta{color:var(--red);font-weight:700}
+.vacio{text-align:center;color:var(--muted);margin:30px 0}
+h2{font-family:ui-serif,Georgia,serif;font-size:23px;margin:26px 0 4px}
+p{line-height:1.5}
+</style>
+</head>
+<body>
+<div class="top"><button class="back" id="back" hidden aria-label="Volver">←</button><h1 id="tit">Inventario de bebidas</h1></div>
+<div class="sync" id="sync" hidden></div>
+<div class="wrap" style="padding-bottom:0"><div id="gate" class="card" hidden>
+  <p>Entra con la cuenta de Google del restaurante.<br>Solo hace falta la primera vez en este móvil.</p>
+  <button class="btn gold" id="login">Entrar</button><div class="err" id="gateErr" hidden></div>
+</div></div>
+<div class="wrap" id="app" hidden>
+  <div id="home"></div>
+  <div id="lista" hidden>
+    <div class="bar"><input type="search" id="q" placeholder="Buscar bebida…" autocomplete="off" aria-label="Buscar bebida"><div class="chips" id="chips"></div></div>
+    <div id="items"></div>
+    <div class="card"><b>¿Hay algo que no sale en la lista?</b><input class="txt" id="nx" placeholder="Nombre de la bebida" style="margin-top:12px" autocomplete="off"><button class="btn line w" id="addx">Añadirla</button></div>
+    <button class="btn gold w" id="fin"></button>
+  </div>
+  <div class="legal" id="legal"></div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="../comun/base.js"></script>
+<script>
+(function(){
+  const {init,get,put,hijos,toast,esc,norm,slug,$}=H;
+  // Un recuento por cierre: para el siguiente, cambia este nombre.
+  const PERIODO='cierre-2026-27';
+  const SITIOS=[['barra','🍺','Barra de abajo y neveras'],['neveras-vino','🍷','Neveras de vino de la sala'],['almacen-arriba','📦','Almacén de arriba'],['almacen-24h','🔑','Almacén 24 h (Fabri)'],['tienda-jose','🏪','Almacén tienda Jose']];
+  // t: c = cajas + sueltas · b = botella de alcohol (enteras + abierta) · k = barril
+  const F={};const add=(fam,t,l,caja)=>{F[fam]=l.split('|').map(x=>{const p=x.trim().split('#');return{id:slug(p[0]),n:p[0],fam,t,caja:+(p[1]||caja||0)}})};
+  add('Cervezas','c',"Heineken botella 33cl|Heineken 0.0 33cl|Amstel Radler 33cl|Amstel Radler 50cl|18/70 La Rubia 33cl|18/70 La Rubia 50cl|El Águila Dorada|Cruzcampo sin gluten|Oro 0,0 Tostada|Sol Blanquita|Desperados");
+  add('Barriles','k',"Barril Amstel|Barril de CO2");
+  add('Refrescos y agua','c',"Pepsi#24|Pepsi sin azúcar#24|Schweppes limón|Schweppes naranja|Schweppes tónica#28|Schweppes ginger ale|Schweppes ginger beer|Bitter Kas#24|Trinaranjus naranja|Lipton ice limón|Aquarade limón#24|Red Bull|Agua mineral 50cl#24|Vichy 30cl#24|Vichy 1L#12|Zumo naranja|Zumo piña|Zumo melocotón|Zumo tomate|Crodino");
+  add('Aperitivos y vermuts','b',"Martini Bianco|Martini Rosso|Martini Riserva Speciale|Martini Fiero|Cinzano Bianco|Cinzano Rosso|Petroni Vermello|Petroni Blanco|Padró Blanco Reserva|Padró Rojo Clásico|Yzaguirre Blanco|Yzaguirre Rojo|Aperol|Campari|Sarti|Ricard");
+  add('Ginebras','b',"Bombay Sapphire|Bombay Presse|Beefeater|Beefeater 24|Seagram's|Martin Miller's|Xoriguer|Malfy|Bulldog|London Nº1|Nordes|Ginraw|Gold 999,9|Oxley|Hendrick's|Citadelle|Engine|Voortrekker|Macronesian|Le PointG|Jinzu|The Botanical's|Fifty Pounds|G'Vine|9 Moons");
+  add('Rones','b',"Legendario Blanco|Plantation 3 Stars|Havana Club 3|Havana Club 7|Havana Selección de Maestros|Bacardí|Bacardí 8|Ron Abuelo 7|Ron Abuelo 12|Ron Abuelo Two Oaks|Botrán 12|Diplomático Mantuano|Flor de Caña 12|Flor de Caña 25|Matusalén 15|Appleton Estate|Zacapa 23|Santa Teresa 1796|Barceló Imperial|Don Papa|Bermúdez Aniversario 12|Pampero Aniversario");
+  add('Whiskies','b',"Glenmorangie|Springbank 10|Auchentoshan 12|The Balvenie 12|Glenfiddich 12|Glenfiddich 18|Ardbeg Ten|Bowmore 12|Talisker Storm|Oban 14|Glenlivet Founder's Reserve|Glenlivet 15|Aberfeldy 12|Ballantine's|Ballantine's Black|Ballantine's 10 American|Dewar's 12|Dewar's Caribbean Smooth|Chivas 15|Chivas Mizunara|Chivas XV|Chivas 18|Cutty Sark 18|Nomad|Jameson|Tullamore Dew|Bushmills 10|The Galtee Mountain Boy|Blanton's Gold|Yellow Rose|Canadian Club");
+  add('Vodkas y tequilas','b',"Eristoff|Absolut|Absolut Elyx|Exquisite|Belvedere|Beluga Transatlantic|Ciroc|U'Luvka|Siderit Milk|Grey Goose|Tito's|Tequila Buen Amigo|Tequila Patrón Blanco|Tequila Patrón Reposado");
+  add('Brandis y coñacs','b',"Torres 15|Torres Alta Luz|Carlos I|Gran Duque d'Alba|Courvoisier VSOP|Courvoisier Napoleón|1866|Pere Magloire VSOP|Pere Magloire Calvados|Hennessy|Magno|Veterano");
+  add('Licores','b',"Baileys|Licor 43|Licor 43 Chocolate|Tía María|St-Germain|Cointreau|Ponche Caballero|Fernet Branca|Amaretto|Nojae|Orujo blanco|Orujo de hierbas|Orujo crema|Pacharán|Licor café|Limoncello|Ratafia|Jägermeister|Licor manzana verde|Licor melocotón|Frangelico");
+  const TV={blanc:'Vinos blancos',rosat:'Vinos rosados',negre:'Vinos tintos',escumos:'Cavas y espumosos',dolc:'Dulces, vermuts y sangrías'};
+  const V=l=>l.map(w=>({id:w.id,n:w.nombre,fam:TV[w.tipo]||TV.blanc,t:'c',caja:6}));
+  let vinos=[],falloV=false,sitio=null,fam=null;
+  const W='https://ancoraroses.github.io/lancora-carta-bebidas/vinos.csv';
+  const guarda='ancora:vinos';
+  function csv(t){const o=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const x=t[i];if(q){if(x==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=x}else if(x==='"')q=true;else if(x===','){r.push(c);c=''}else if(x==='\n'){r.push(c);o.push(r);r=[];c=''}else if(x!=='\r')c+=x}if(c||r.length){r.push(c);o.push(r)}const h=o.shift();return o.filter(a=>a.length>1).map(a=>Object.fromEntries(h.map((k,i)=>[k.trim(),(a[i]||'').trim()])))}
+  async function cargaVinos(){
+    try{vinos=V(JSON.parse(localStorage.getItem(guarda)))}catch(e){}
+    try{
+      const [a,b]=await Promise.all([fetch(W+'?t='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.text()}),fetch('https://lancora-social-default-rtdb.europe-west1.firebasedatabase.app/carta-estado/_vinosNuevos.json').then(r=>r.json()).catch(()=>null)]);
+      const l=[];csv(a).filter(w=>w.id).forEach(w=>{l.push({id:w.id,nombre:w.nombre,tipo:w.tipo});if(w.magnum)l.push({id:w.id+'-mag',nombre:w.nombre+' · MÁGNUM',tipo:w.tipo})});
+      Object.keys(b||{}).forEach(k=>b[k]&&l.push({id:k,nombre:b[k].nombre,tipo:b[k].tipo}));
+      vinos=V(l);localStorage.setItem(guarda,JSON.stringify(l));
+    }catch(e){falloV=!vinos.length}
+    draw();
+  }
+  const P=p=>PERIODO+'/'+p;
+  function todo(){
+    const x=hijos(P('_extra'));
+    return Object.values(F).flat().concat(vinos,Object.keys(x).map(k=>({id:k,n:x[k].n,fam:'Añadidas',t:'c',caja:0})));
+  }
+  const reg=(s,i)=>get(P(s+'/'+i));
+  const contado=r=>!!r&&(r.c!=null||r.s!=null||r.a!=null);
+  const cajaDe=d=>get(P('_caja/'+d.id))||d.caja||0;
+  const fmt=n=>String(Math.round(n*100)/100).replace('.',',');
+  function total(d,r){return (r.c||0)*cajaDe(d)+(r.s||0)+(r.a||0)}
+  const dato=(d,k,l,r)=>'<div class="c"><label>'+l+'</label><div class="st"><button data-m="'+esc(d.id)+'" data-k="'+k+'" data-d="-1" aria-label="Quitar uno">−</button><input inputmode="numeric" data-i="'+esc(d.id)+'" data-k="'+k+'" value="'+(r&&r[k]!=null?r[k]:'')+'" placeholder="–" aria-label="'+l+' de '+esc(d.n)+'"><button data-m="'+esc(d.id)+'" data-k="'+k+'" data-d="1" aria-label="Añadir uno">+</button></div></div>';
+  function fila(d){
+    const r=reg(sitio,d.id),ok=contado(r),cj=cajaDe(d);
+    let h='<div class="it'+(ok?' ok':'')+'"><div class="n"><span>'+esc(d.n)+'</span>'+(ok?'<b>'+(r.c&&!cj?'?':fmt(total(d,r))+(d.t==='k'?'':' bot.'))+'</b>':'')+'</div>';
+    if(d.t==='c'){
+      h+='<div class="cs">'+dato(d,'c','CAJAS',r)+dato(d,'s','SUELTAS',r)+'</div>';
+      if(r&&r.c)h+='<div class="op'+(cj?'':' falta')+'">'+(cj?'Caja de':'¿De cuántas es la caja?')+' '+[6,12,24,28].map(n=>'<button data-caja="'+esc(d.id)+'" data-n="'+n+'" class="'+(cj===n?'on':'')+'">'+n+'</button>').join('')+'</div>';
+    }else{
+      h+='<div class="cs uno">'+dato(d,'s',d.t==='k'?'BARRILES LLENOS':'BOTELLAS SIN ABRIR',r)+'</div>';
+      h+='<div class="op">'+(d.t==='k'?'Empezado':'Abierta')+': '+[[0,'0'],[.25,'¼'],[.5,'½'],[.75,'¾']].map(o=>'<button data-ab="'+esc(d.id)+'" data-n="'+o[0]+'" class="'+(r&&r.a===o[0]?'on':'')+'">'+o[1]+'</button>').join('')+'</div>';
+    }
+    return h+'</div>';
+  }
+  function draw(){
+    const enc=document.activeElement&&document.activeElement.matches&&document.activeElement.matches('input[data-i]');if(enc)return;
+    const s=SITIOS.find(x=>x[0]===sitio);
+    $('home').hidden=!!s;$('lista').hidden=!s;$('back').hidden=!s;
+    $('tit').innerHTML=s?esc(s[2])+'<small>Cuenta solo lo que hay aquí</small>':'Inventario de bebidas<small>Cierre de temporada</small>';
+    if(!s){
+      const T=todo();
+      $('home').innerHTML='<h2>¿Dónde estás?</h2><p style="margin:0">Elige el sitio y cuenta lo que ves. Hazlos todos el mismo día. Puedes parar y seguir: no se pierde nada.</p>'+
+        SITIOS.map(x=>{const n=T.filter(d=>contado(reg(x[0],d.id))).length,f=get(P('_fin/'+x[0]));
+          return '<button class="sitio'+(f?' fin':'')+'" data-s="'+x[0]+'"><i>'+(f?'✅':x[1])+'</i><span>'+x[2]+'<small>'+(f?'Terminado · ':'')+(n?n+' bebidas apuntadas':'Sin empezar')+'</small></span>→</button>'}).join('');
+      return;
+    }
+    const T=todo(),fs=[...new Set(T.map(d=>d.fam))];if(!fam||(fam!=='*'&&!fs.includes(fam)))fam=fs[0];
+    $('chips').innerHTML=fs.concat('*').map(f=>'<button class="chip'+(fam===f?' on':'')+'" data-f="'+esc(f)+'">'+(f==='*'?'✓ Apuntadas':esc(f))+'</button>').join('');
+    const q=norm($('q').value.trim());
+    const l=T.filter(d=>q?norm(d.n).includes(q):fam==='*'?contado(reg(sitio,d.id)):d.fam===fam);
+    $('items').innerHTML=(falloV?'<p class="err">No se ha podido cargar la lista de vinos. Abre la página con conexión.</p>':'')+(l.map(fila).join('')||'<p class="vacio">'+(q?'No está en la lista. Añádela abajo.':'Nada apuntado todavía.')+'</p>');
+    $('fin').textContent=get(P('_fin/'+sitio))?'Volver a abrir este sitio':'He terminado este sitio';
+  }
+  function set(id,k,v){const r=Object.assign({},reg(sitio,id)||{});r[k]=v;r.t=Date.now();put(P(sitio+'/'+id),r)}
+  function abre(s){sitio=s;$('q').value='';fam=s==='neveras-vino'?'Vinos blancos':null;draw();window.scrollTo(0,0)}
+  $('back').onclick=()=>history.back();
+  window.addEventListener('popstate',()=>abre(null));
+  document.addEventListener('click',e=>{
+    let b;
+    if(b=e.target.closest('[data-s]')){history.pushState(1,'');abre(b.dataset.s);return}
+    if(b=e.target.closest('[data-f]')){const x=$('chips').scrollLeft;fam=b.dataset.f;$('q').value='';draw();$('chips').scrollLeft=x;window.scrollTo(0,0);return}
+    if(b=e.target.closest('[data-m]')){if(document.activeElement)document.activeElement.blur();const r=reg(sitio,b.dataset.m)||{};set(b.dataset.m,b.dataset.k,Math.max(0,(+r[b.dataset.k]||0)+(+b.dataset.d)));return}
+    if(b=e.target.closest('[data-caja]')){put(P('_caja/'+b.dataset.caja),+b.dataset.n);return}
+    if(b=e.target.closest('[data-ab]')){set(b.dataset.ab,'a',+b.dataset.n);return}
+  });
+  document.addEventListener('focusin',e=>{if(e.target.matches('input[data-i]'))e.target.select()});
+  document.addEventListener('change',e=>{const i=e.target;if(!i.matches('input[data-i]'))return;
+    const n=i.value.trim()===''?null:parseInt(i.value,10);if(n!==null&&!(n>=0&&n<10000)){toast('Pon solo un número');i.value='';return}
+    set(i.dataset.i,i.dataset.k,n)});
+  document.addEventListener('focusout',e=>{if(e.target.matches('input[data-i]'))setTimeout(draw,120)});
+  document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input'))e.target.blur()});
+  $('q').addEventListener('input',draw);
+  $('addx').onclick=()=>{const n=$('nx').value.trim();if(!n){$('nx').focus();return}
+    if(todo().some(d=>norm(d.n)===norm(n))){toast('Ya está en la lista: búscala arriba');return}
+    put(P('_extra/x-'+slug(n)),{n,t:Date.now()});$('nx').value='';fam='Añadidas';$('q').value='';draw();toast('Añadida: pon cuántas hay')};
+  $('fin').onclick=()=>{
+    const p=P('_fin/'+sitio);if(get(p)){put(p,null);return}
+    const sin=todo().filter(d=>{const r=reg(sitio,d.id);return r&&r.c&&!cajaDe(d)});
+    if(sin.length){fam='*';draw();toast('Falta decir de cuántas es la caja: '+sin[0].n);return}
+    if(!confirm('Lo que no has apuntado contará como 0 en este sitio. ¿Terminado?'))return;
+    put(p,Date.now());toast('Sitio terminado');history.back()};
+  init('_inventario',draw);cargaVinos();
+})();
+</script>
+</body>
+</html>

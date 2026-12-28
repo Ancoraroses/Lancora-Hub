@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1c3454">
+<meta name="robots" content="noindex,nofollow">
+<title>Pesar platos · L'Àncora</title>
+<link rel="stylesheet" href="../comun/base.css">
+<style>
+.g{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.p{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:14px 8px;min-height:138px;font-size:18px;font-weight:700;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.p i{font-style:normal;font-size:44px;line-height:1}.p small{font-size:15px;font-weight:600;color:var(--muted)}
+.p.fin{border-color:var(--green);background:#eaf4ed}.p.fin small{color:var(--green)}
+h2{font-family:ui-serif,Georgia,serif;font-size:24px;margin:28px 0 2px}
+.li{width:100%;display:flex;align-items:center;gap:14px;background:var(--card);border:3px solid var(--line);border-radius:16px;padding:10px 16px;margin-top:10px;font-size:21px;font-weight:700;min-height:72px;text-align:left}
+.li i{font-style:normal;font-size:34px}.li span{flex:1}.li b{white-space:nowrap}.li.fin{border-color:var(--green);background:#eaf4ed}.li.no{opacity:.6}
+.rac{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.rac button{border:3px solid var(--line);background:var(--card);border-radius:14px;min-height:64px;font-size:26px;font-weight:800}
+.rac button.on{background:var(--gold);border-color:var(--gold)}
+#pad{position:fixed;inset:0;background:var(--cream);z-index:20;display:flex;flex-direction:column;padding:12px 14px calc(14px + env(safe-area-inset-bottom,0px));overflow:auto}
+.pin{flex:1;display:flex;flex-direction:column;width:100%;max-width:560px;margin:0 auto;min-height:560px}
+.ph{display:flex;align-items:center;gap:14px;font-size:27px;font-weight:800;line-height:1.1}.ph i{font-style:normal;font-size:52px}.ph span{flex:1}
+.ph small{display:block;font-size:17px;font-weight:600;color:var(--muted);margin-top:4px}
+.ph button{border:0;background:var(--soft);width:56px;height:56px;border-radius:14px;font-size:24px;font-weight:800;flex:none}
+.val{background:#fff;border:3px solid var(--navy);border-radius:18px;text-align:center;font-size:52px;font-weight:800;padding:8px;margin:12px 0}.val small{font-size:24px;color:var(--muted);margin-left:8px}
+.k{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;min-height:250px}
+.k button{border:0;border-radius:16px;background:var(--card);box-shadow:inset 0 0 0 2px var(--line);font-size:32px;font-weight:800}
+.pf{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:10px}.pf button{min-height:74px;border-radius:16px;border:0;font-size:21px;font-weight:800}
+.pf .no{background:var(--soft)}.pf .si{background:var(--green);color:#fff;font-size:27px}
+.mic{width:100%;min-height:84px;border:0;border-radius:18px;background:var(--navy);color:#fff;font-size:21px;font-weight:800;margin-top:18px}.mic.on{background:var(--red)}
+.nota{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px;font-size:17px;display:flex;gap:10px;align-items:center}.nota span{flex:1}.nota button{border:0;background:var(--soft);border-radius:10px;min-width:48px;min-height:48px;font-size:20px}
+.txt{width:100%;padding:14px;border-radius:12px;border:2px solid var(--line);font-size:18px;margin-top:10px}
+p{font-size:18px;line-height:1.45;margin:8px 0}
+</style>
+</head>
+<body>
+<div class="top"><button class="back" id="back" hidden aria-label="Volver">←</button><h1 id="tit">Pesar platos</h1></div>
+<div class="sync" id="sync" hidden></div>
+<div class="wrap" style="padding-bottom:0"><div id="gate" class="card" hidden>
+  <p>Entra con la cuenta de Google del restaurante.<br>Solo hace falta la primera vez en este móvil.</p>
+  <button class="btn gold" id="login">Entrar</button><div class="err" id="gateErr" hidden></div>
+</div></div>
+<div class="wrap" id="app" hidden><div id="v"></div><div class="legal" id="legal"></div></div>
+<div id="pad" hidden></div>
+<div class="toast" id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="../comun/base.js"></script>
+<script>
+(function(){
+  const {init,get,put,hijos,toast,esc,slug,voz,$}=H;
+  const LOTE='2026-12';
+  // Ingredientes: [icono, nombre, unidad]. Base: fichas de 2018 y carta 2026. Lo que un plato no lleva se marca «NO LLEVA».
+  const I={arroz:['🍚','Arroz'],fideo:['🍜','Fideos'],gamba:['🦐','Gambas'],cigala:['🦞','Cigalas'],sepia:['🦑','Sepia'],calamar:['🦑','Calamar'],mejillon:['🦪','Mejillones'],almeja:['🐚','Almejas'],pimiento:['🫑','Pimiento verde'],sofrito:['🥘','Sofrito'],fumet:['🍲','Caldo de pescado','ml'],aceite:['🫒','Aceite','ml'],picada:['🥜','Picada'],tinta:['⚫','Tinta'],butifarra:['🌭','Butifarra'],perol:['🥓','Butifarra de perol'],alcachofa:['🥬','Alcachofas'],allioli:['🧄','Allioli'],harina:['🌾','Harina'],albahaca:['🌿','Mahonesa de albahaca'],limon:['🍋','Limón'],ajo:['🧄','Ajo y perejil'],guarn:['🥗','Guarnición'],dorada:['🐟','Dorada entera'],carne:['🥩','Hamburguesa (carne)'],huevo:['🥚','Huevo','unidades'],patata:['🥔','Patatas'],ensalada:['🥗','Ensalada'],pan:['🍞','Pan'],brava:['🌶️','Salsa brava'],jamon:['🍖','Jamón'],tomate:['🍅','Tomate']};
+  const D=[['paella-marinera','🥘','Paella marinera','arroz gamba cigala sepia mejillon almeja pimiento sofrito fumet aceite'],['arros-mar-muntanya','🌭','Arroz mar y montaña','arroz butifarra perol alcachofa gamba almeja sofrito fumet aceite'],['arros-negre','⚫','Arroz negro','arroz sepia almeja cigala pimiento picada sofrito tinta fumet aceite'],['fideua','🍜','Fideuá','fideo sepia almeja picada sofrito allioli fumet aceite'],['calamar-andalusa','🦑','Calamar andaluza','calamar harina albahaca limon'],['calamar-planxa','🔥','Calamar plancha','calamar aceite ajo guarn'],['orada-planxa','🐟','Dorada plancha','dorada guarn aceite ajo'],['hamburguesa','🍔','Hamburguesa','carne huevo patata ensalada pan'],['braves','🥔','Patatas bravas','patata brava allioli'],['jamon-guijuelo','🍖','Jamón Guijuelo','jamon pan tomate aceite']];
+  const L=['calamar','sepia','dorada','gamba','cigala','patata','alcachofa','pimiento'];
+  const B=[['fumet','🍲','Caldo de pescado'],['sofrito','🥘','Sofrito'],['picada','🥜','Picada'],['salsa-brava','🌶️','Salsa brava'],['allioli','🧄','Allioli']];
+  let ruta='',pad=null,oye=false,escribe=false;
+  const P=p=>LOTE+'/'+p,uni=k=>I[k][2]||'g';
+  const ings=d=>d[3].split(' ');
+  const hecho=v=>!!v&&(v.v!=null||v.no===true);
+  const R=()=>{const m=ruta.match(/^plato\/(.+)/);return m&&D.find(d=>d[0]===m[1])};
+  function draw(){
+    const d=R(),b=ruta.match(/^base\/(.+)/),v=$('v');$('back').hidden=!ruta;
+    if(d){
+      const n=get(P('platos/'+d[0]+'/raciones'));
+      $('tit').innerHTML=d[1]+' '+esc(d[2]);
+      v.innerHTML='<h2>1. ¿Para cuántos?</h2><p>Raciones que has pesado juntas.</p><div class="rac">'+[1,2,3,4,6].map(x=>'<button data-r="'+x+'" class="'+(n===x?'on':'')+'">'+x+'</button>').join('')+'</div>'+
+        (n?'<h2>2. Pesa y pon el número</h2><p>En crudo y limpio, como entra en el plato.</p>'+ings(d).map(k=>{const r=get(P('platos/'+d[0]+'/i-'+k));
+          return '<button class="li'+(hecho(r)?(r.no?' fin no':' fin'):'')+'" data-k="'+k+'"><i>'+I[k][0]+'</i><span>'+I[k][1]+'</span><b>'+(hecho(r)?(r.no?'No lleva':r.v+' '+uni(k)):'—')+'</b></button>'}).join('')+
+          '<h2>¿Lleva algo más?</h2>'+habla('platos/'+d[0],'Dilo: «sal, 5 gramos»'):'');
+      return;
+    }
+    if(b){const x=B.find(q=>q[0]===b[1]);$('tit').innerHTML=x[1]+' '+esc(x[2]);
+      v.innerHTML='<h2>Cuéntame cómo la haces</h2><p>Pulsa y di <b>qué lleva</b> y <b>cuánto sale</b>. Puedes hacerlo en varias veces, poco a poco.</p><p>Ejemplo: «10 kilos de cebolla».<br>Al final: «salen 6 litros».</p>'+habla('bases/'+x[0],'Hablar');return}
+    $('tit').innerHTML='Pesar platos<small>2 platos al día</small>';
+    const tile=(a,i,n,s,f)=>'<button class="p'+(f?' fin':'')+'" data-go="'+a+'"><i>'+i+'</i>'+n+'<small>'+s+'</small></button>';
+    v.innerHTML='<h2>Platos</h2><div class="g">'+D.map(x=>{const l=ings(x),c=l.filter(k=>hecho(get(P('platos/'+x[0]+'/i-'+k)))).length,f=c===l.length;return tile('plato/'+x[0],x[1],esc(x[2]),f?'✓ Hecho':c?c+' de '+l.length:'Empezar',f)}).join('')+'</div>'+
+      '<h2>Limpieza</h2><p>Pesa <b>antes</b> y <b>después</b> de limpiar.</p>'+L.map(k=>{const r=get(P('limpieza/'+k))||{};const f=r.antes!=null&&r.despues!=null;
+        return '<button class="li'+(f?' fin':'')+'" data-l="'+k+'"><i>'+I[k][0]+'</i><span>'+I[k][1].replace(' entera','')+'</span><b>'+(f?r.antes+' → '+r.despues+' g':r.antes!=null?r.antes+' → ?':'—')+'</b></button>'}).join('')+
+      '<h2>Salsas y caldos</h2><p>Aquí solo tienes que hablar.</p><div class="g">'+B.map(x=>{const c=Object.keys(hijos(P('bases/'+x[0]+'/notas'))).length;return tile('base/'+x[0],x[1],esc(x[2]),c?c+(c>1?' notas':' nota'):'Hablar',c)}).join('')+'</div>';
+  }
+  function habla(p,t){
+    const o=hijos(P(p+'/notas'));
+    return Object.keys(o).sort().map(k=>'<div class="nota"><span>'+esc(o[k].x)+'</span><button data-del="'+esc(p+'/notas/'+k)+'" aria-label="Borrar">🗑</button></div>').join('')+
+      '<button class="mic'+(oye?' on':'')+'" data-mic="'+p+'">'+(oye?'🔴 Te escucho…':'🎤 '+esc(t))+'</button>'+
+      (escribe?'<input class="txt" id="tx" placeholder="Escríbelo aquí"><button class="btn w" data-tx="'+p+'">Guardar</button>':'');
+  }
+  const nota=(p,x)=>{x=String(x||'').trim();if(x)put(P(p+'/notas/n'+Date.now()),{x,t:Date.now()})};
+  // Teclado
+  function abrePad(o){pad=Object.assign({n:''},o);$('pad').hidden=false;pinta()}
+  function cierra(){pad=null;$('pad').hidden=true;draw()}
+  function pinta(){
+    const u=pad.u;
+    $('pad').innerHTML='<div class="pin"><div class="ph"><i>'+I[pad.k][0]+'</i><span>'+I[pad.k][1]+'<small>'+pad.sub+'</small></span><button data-x aria-label="Cerrar">✕</button></div><div class="val">'+(pad.n||'0')+'<small>'+u+'</small></div><div class="k">'+
+      ['1','2','3','4','5','6','7','8','9','C','0','⌫'].map(x=>'<button data-t="'+x+'">'+x+'</button>').join('')+'</div><div class="pf"><button class="no" data-no>'+(pad.l?'DEJAR':'NO LLEVA')+'</button><button class="si" data-ok>✓ GUARDAR</button></div></div>';
+  }
+  function abreIng(d,k){const r=get(P('platos/'+d[0]+'/raciones'));abrePad({d,k,u:uni(k),n:String((get(P('platos/'+d[0]+'/i-'+k))||{}).v||''),sub:'Para '+r+(r>1?' raciones':' ración')})}
+  function abreLim(k){const r=get(P('limpieza/'+k))||{},f=r.antes!=null&&r.despues==null?'despues':'antes';abrePad({l:true,k,f,u:'g',sub:f==='antes'?'ANTES de limpiar':'DESPUÉS de limpiar · antes: '+r.antes+' g'})}
+  function sigue(d,k){const l=ings(d),i=l.indexOf(k),q=l.slice(i+1).concat(l.slice(0,i)).find(x=>!hecho(get(P('platos/'+d[0]+'/i-'+x))));
+    if(q)abreIng(d,q);else{cierra();toast('¡Plato terminado! 👏')}}
+  function ok(){
+    const n=parseInt(pad.n,10);if(!n){toast('Pon el número');return}
+    if(pad.l){
+      const p=P('limpieza/'+pad.k),r=Object.assign({},get(p)||{});
+      if(pad.f==='antes'){put(p,{antes:n,t:Date.now()});const k=pad.k;toast('Ahora límpialo y pésalo otra vez');cierra();return void k}
+      if(n>r.antes){toast('Después no puede pesar más que antes ('+r.antes+' g)');return}
+      r.despues=n;r.t=Date.now();put(p,r);cierra();toast('Guardado');return;
+    }
+    const rac=get(P('platos/'+pad.d[0]+'/raciones')),x=n/rac,max=pad.u==='unidades'?6:1500;
+    if(x>max&&!confirm(n+' '+pad.u+' para '+rac+(rac>1?' raciones':' ración')+'. ¿Está bien?'))return;
+    put(P('platos/'+pad.d[0]+'/i-'+pad.k),{v:n,u:pad.u,t:Date.now()});sigue(pad.d,pad.k);
+  }
+  function ir(r){ruta=r;escribe=false;draw();window.scrollTo(0,0)}
+  $('back').onclick=()=>history.back();
+  window.addEventListener('popstate',()=>{if(pad){pad=null;$('pad').hidden=true}ir('')});
+  document.addEventListener('click',e=>{
+    let b;const q=s=>b=e.target.closest(s);
+    if(pad){
+      if(q('[data-t]')){const t=b.dataset.t;pad.n=t==='C'?'':t==='⌫'?pad.n.slice(0,-1):(pad.n+t).replace(/^0+/,'').slice(0,5);pinta()}
+      else if(q('[data-x]'))cierra();
+      else if(q('[data-no]')){if(pad.l)cierra();else{put(P('platos/'+pad.d[0]+'/i-'+pad.k),{no:true,t:Date.now()});sigue(pad.d,pad.k)}}
+      else if(q('[data-ok]'))ok();
+      return;
+    }
+    if(q('[data-go]')){history.pushState(1,'');ir(b.dataset.go)}
+    else if(q('[data-r]')){const d=R(),p=P('platos/'+d[0]+'/raciones'),a=get(p),n=+b.dataset.r;
+      if(a&&a!==n&&ings(d).some(k=>hecho(get(P('platos/'+d[0]+'/i-'+k))))&&!confirm('¿Los pesos que ya has puesto son para '+n+'?'))return;
+      put(p,n);if(!a)abreIng(d,ings(d)[0])}
+    else if(q('[data-k]'))abreIng(R(),b.dataset.k);
+    else if(q('[data-l]'))abreLim(b.dataset.l);
+    else if(q('[data-del]')){if(confirm('¿Borrar esta nota?'))put(P(b.dataset.del),null)}
+    else if(q('[data-tx]')){nota(b.dataset.tx,$('tx').value);escribe=false;draw()}
+    else if(q('[data-mic]')){if(oye)return;const p=b.dataset.mic;oye=true;draw();voz(t=>{oye=false;if(t){nota(p,t);toast('Guardado')}else{escribe=true;toast('No te he oído. Prueba otra vez o escríbelo.')}draw()})}
+  });
+  init('_escandallos',()=>{if(!(document.activeElement&&document.activeElement.id==='tx'))draw()});
+})();
+</script>
+</body>
+</html>
