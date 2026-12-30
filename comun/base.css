@@ -17,3 +17,5 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:14px 20px;border-radius:14px;font-weight:700;display:none;z-index:30;width:max-content;max-width:92vw;text-align:center}
 .legal{margin-top:34px;font-size:12px;line-height:1.5;color:var(--muted)}
 .legal button{border:0;background:none;text-decoration:underline;padding:8px 0;color:var(--muted)}
+/* pantalla ancha 16:9 */
+@media (min-width:1000px) and (min-aspect-ratio:4/3){.wrap{max-width:min(1500px,94vw)}#gate{max-width:560px;margin-left:auto;margin-right:auto}.legal{text-align:center}}

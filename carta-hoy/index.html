@@ -63,6 +63,8 @@
   .empty{color:var(--muted);text-align:center;margin:26px 0}
   @media(max-width:460px){.f{grid-template-columns:1fr}.seg button{min-width:48px;padding:0 8px}}
 </style>
+<style id="ancha">/* pantalla ancha 16:9 */
+@media (min-width:1000px) and (min-aspect-ratio:4/3){.wrap{max-width:min(1500px,94vw)}#gate{max-width:640px;margin-left:auto;margin-right:auto}#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:0 14px;align-items:start}#list>.sec,#list>h2,#list>p{grid-column:1/-1}#nuevo{max-width:760px;margin-left:auto;margin-right:auto}}</style>
 </head>
 <body>
 <div class="wrap">

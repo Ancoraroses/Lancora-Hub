@@ -21,6 +21,8 @@
 .hist{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.hist div{flex:1 1 70px;background:var(--soft);border-radius:12px;padding:10px 4px;text-align:center;font-size:12.5px;color:var(--muted)}.hist b{display:block;font-size:19px;color:var(--ink);font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){.pista i{transition:none}}
 </style>
+<style id="ancha">/* pantalla ancha 16:9 */
+@media (min-width:1000px) and (min-aspect-ratio:4/3){#app{columns:2;column-gap:20px;padding-top:20px}#app>*{margin-top:0;margin-bottom:20px;break-inside:avoid}#app>.legal,#app>p{column-span:all}}</style>
 </head>
 <body>
 <div class="top"><button class="back" aria-label="Volver" onclick="location.href='../empleados/'">‹</button><h1>Objetivo del equipo<small id="fecha"></small></h1></div>

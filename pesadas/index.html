@@ -32,6 +32,8 @@ h2{font-family:ui-serif,Georgia,serif;font-size:24px;margin:28px 0 2px}
 .nota{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px;font-size:17px;display:flex;gap:10px;align-items:center}.nota span{flex:1}.nota button{border:0;background:var(--soft);border-radius:10px;min-width:48px;min-height:48px;font-size:20px}
 .txt{width:100%;padding:14px;border-radius:12px;border:2px solid var(--line);font-size:18px;margin-top:10px}
 p{font-size:18px;line-height:1.45;margin:8px 0}
+@media (min-width:700px){.g{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.li2{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:0 14px}.rac{max-width:620px}.mic{max-width:620px}}
+@media (min-width:700px) and (max-height:820px) and (orientation:landscape){.pin{max-width:1100px;min-height:0;display:grid;grid-template-columns:1fr 1.15fr;grid-template-rows:auto 1fr auto;column-gap:22px}.ph,.val,.pf{grid-column:1}.val{align-self:center}.k{grid-column:2;grid-row:1/4;min-height:0}}
 </style>
 </head>
 <body>
@@ -53,8 +55,11 @@ p{font-size:18px;line-height:1.45;margin:8px 0}
   const {init,get,put,hijos,toast,esc,slug,voz,$}=H;
   const LOTE='2026-12';
   // Ingredientes: [icono, nombre, unidad]. Base: fichas de 2018 y carta 2026. Lo que un plato no lleva se marca «NO LLEVA».
-  const I={arroz:['🍚','Arroz'],fideo:['🍜','Fideos'],gamba:['🦐','Gambas'],cigala:['🦞','Cigalas'],sepia:['🦑','Sepia'],calamar:['🦑','Calamar'],mejillon:['🦪','Mejillones'],almeja:['🐚','Almejas'],pimiento:['🫑','Pimiento verde'],sofrito:['🥘','Sofrito'],fumet:['🍲','Caldo de pescado','ml'],aceite:['🫒','Aceite','ml'],picada:['🥜','Picada'],tinta:['⚫','Tinta'],butifarra:['🌭','Butifarra'],perol:['🥓','Butifarra de perol'],alcachofa:['🥬','Alcachofas'],allioli:['🧄','Allioli'],harina:['🌾','Harina'],albahaca:['🌿','Mahonesa de albahaca'],limon:['🍋','Limón'],ajo:['🧄','Ajo y perejil'],guarn:['🥗','Guarnición'],dorada:['🐟','Dorada entera'],carne:['🥩','Hamburguesa (carne)'],huevo:['🥚','Huevo','unidades'],patata:['🥔','Patatas'],ensalada:['🥗','Ensalada'],pan:['🍞','Pan'],brava:['🌶️','Salsa brava'],jamon:['🍖','Jamón'],tomate:['🍅','Tomate']};
-  const D=[['paella-marinera','🥘','Paella marinera','arroz gamba cigala sepia mejillon almeja pimiento sofrito fumet aceite'],['arros-mar-muntanya','🌭','Arroz mar y montaña','arroz butifarra perol alcachofa gamba almeja sofrito fumet aceite'],['arros-negre','⚫','Arroz negro','arroz sepia almeja cigala pimiento picada sofrito tinta fumet aceite'],['fideua','🍜','Fideuá','fideo sepia almeja picada sofrito allioli fumet aceite'],['calamar-andalusa','🦑','Calamar andaluza','calamar harina albahaca limon'],['calamar-planxa','🔥','Calamar plancha','calamar aceite ajo guarn'],['orada-planxa','🐟','Dorada plancha','dorada guarn aceite ajo'],['hamburguesa','🍔','Hamburguesa','carne huevo patata ensalada pan'],['braves','🥔','Patatas bravas','patata brava allioli'],['jamon-guijuelo','🍖','Jamón Guijuelo','jamon pan tomate aceite']];
+  const I={arroz:['🍚','Arroz'],fideo:['🍜','Fideos'],gamba:['🦐','Gambas'],cigala:['🦞','Cigalas'],sepia:['🦑','Sepia'],calamar:['🦑','Calamar'],mejillon:['🦪','Mejillones'],almeja:['🐚','Almejas'],pimiento:['🫑','Pimiento verde'],sofrito:['🥘','Sofrito'],fumet:['🍲','Caldo de pescado','ml'],aceite:['🫒','Aceite','ml'],picada:['🥜','Picada'],tinta:['⚫','Tinta'],butifarra:['🌭','Butifarra'],perol:['🥓','Butifarra de perol'],alcachofa:['🥬','Alcachofas'],allioli:['🧄','Allioli'],harina:['🌾','Harina'],albahaca:['🌿','Mahonesa de albahaca'],limon:['🍋','Limón'],ajo:['🧄','Ajo y perejil'],guarn:['🥗','Guarnición'],dorada:['🐟','Dorada entera'],carne:['🥩','Hamburguesa (carne)'],huevo:['🥚','Huevo','unidades'],patata:['🥔','Patatas'],ensalada:['🥗','Ensalada'],pan:['🍞','Pan'],brava:['🌶️','Salsa brava'],jamon:['🍖','Jamón'],tomate:['🍅','Tomate'],atun:['🐟','Atún'],sesamo:['⚪','Sésamo'],salsat:['🥣','Salsa del tataki'],tallarina:['🐚','Tallarinas'],esperanza:['🥣','Salsa de Esperanza'],pescado:['🐟','Pescado del suquet'],tortita:['🦐','Tortillitas','unidades'],croqueta:['🥟','Croquetas','unidades'],cerveza:['🍺','Cerveza','ml'],lolea:['🍷','Lolea tinta','ml'],fruta:['🍊','Fruta'],cafe:['☕','Café molido'],azucar:['🍬','Azúcar']};
+  const D=[['paella-marinera','🥘','Paella marinera','arroz gamba cigala sepia mejillon almeja pimiento sofrito fumet aceite'],['arros-mar-muntanya','🌭','Arroz mar y montaña','arroz butifarra perol alcachofa gamba almeja sofrito fumet aceite'],['arros-negre','⚫','Arroz negro','arroz sepia almeja cigala pimiento picada sofrito tinta fumet aceite'],['fideua','🍜','Fideuá','fideo sepia almeja picada sofrito allioli fumet aceite'],['calamar-andalusa','🦑','Calamar andaluza','calamar harina albahaca limon'],['calamar-planxa','🔥','Calamar plancha','calamar aceite ajo guarn'],['orada-planxa','🐟','Dorada plancha','dorada guarn aceite ajo'],['hamburguesa','🍔','Hamburguesa','carne huevo patata ensalada pan'],['braves','🥔','Patatas bravas','patata brava allioli'],['jamon-guijuelo','🍖','Jamón Guijuelo','jamon pan tomate aceite'],
+    ['suquet','🍲','Suquet','pescado gamba cigala mejillon almeja patata sofrito picada fumet aceite'],['tataki','🐟','Tataki de atún','atun sesamo salsat guarn aceite'],['tallarinas','🐚','Tallarinas plancha','tallarina esperanza ajo aceite'],['tortitas','🦐','Tortillitas de camarones','tortita aceite guarn limon'],['croquetas-mix','🥟','Croquetas mix','croqueta aceite guarn'],
+    ['amstel-barril','🍺','Amstel de barril','cerveza',1],['lolea-tinta','🍷','Lolea tinta','lolea fruta',1],['cafe-espresso','☕','Café espresso','cafe azucar',1]];
+  const N=[['menu-semanal','📋','Menú semanal'],['menu','📋','Menú']];
   const L=['calamar','sepia','dorada','gamba','cigala','patata','alcachofa','pimiento'];
   const B=[['fumet','🍲','Caldo de pescado'],['sofrito','🥘','Sofrito'],['picada','🥜','Picada'],['salsa-brava','🌶️','Salsa brava'],['allioli','🧄','Allioli']];
   let ruta='',pad=null,oye=false,escribe=false;
@@ -63,24 +68,25 @@ p{font-size:18px;line-height:1.45;margin:8px 0}
   const hecho=v=>!!v&&(v.v!=null||v.no===true);
   const R=()=>{const m=ruta.match(/^plato\/(.+)/);return m&&D.find(d=>d[0]===m[1])};
   function draw(){
-    const d=R(),b=ruta.match(/^base\/(.+)/),v=$('v');$('back').hidden=!ruta;
+    const d=R(),b=ruta.match(/^(base|menu)\/(.+)/),v=$('v');$('back').hidden=!ruta;
     if(d){
       const n=get(P('platos/'+d[0]+'/raciones'));
       $('tit').innerHTML=d[1]+' '+esc(d[2]);
-      v.innerHTML='<h2>1. ¿Para cuántos?</h2><p>Raciones que has pesado juntas.</p><div class="rac">'+[1,2,3,4,6].map(x=>'<button data-r="'+x+'" class="'+(n===x?'on':'')+'">'+x+'</button>').join('')+'</div>'+
-        (n?'<h2>2. Pesa y pon el número</h2><p>En crudo y limpio, como entra en el plato.</p>'+ings(d).map(k=>{const r=get(P('platos/'+d[0]+'/i-'+k));
+      v.innerHTML='<h2>1. ¿Para cuántos?</h2><p>'+(d[4]?'Consumiciones que has medido juntas.':'Raciones que has pesado juntas.')+'</p><div class="rac">'+[1,2,3,4,6].map(x=>'<button data-r="'+x+'" class="'+(n===x?'on':'')+'">'+x+'</button>').join('')+'</div>'+
+        (n?'<h2>2. Pesa y pon el número</h2><p>'+(d[4]?'Lo que se sirve normalmente. Si hay varios tamaños, mide el más vendido y di los otros abajo.':'En crudo y limpio, como entra en el plato.')+'</p><div class="li2">'+ings(d).map(k=>{const r=get(P('platos/'+d[0]+'/i-'+k));
           return '<button class="li'+(hecho(r)?(r.no?' fin no':' fin'):'')+'" data-k="'+k+'"><i>'+I[k][0]+'</i><span>'+I[k][1]+'</span><b>'+(hecho(r)?(r.no?'No lleva':r.v+' '+uni(k)):'—')+'</b></button>'}).join('')+
-          '<h2>¿Lleva algo más?</h2>'+habla('platos/'+d[0],'Dilo: «sal, 5 gramos»'):'');
+          '</div><h2>¿Lleva algo más?</h2>'+habla('platos/'+d[0],'Dilo: «sal, 5 gramos»'):'');
       return;
     }
-    if(b){const x=B.find(q=>q[0]===b[1]);$('tit').innerHTML=x[1]+' '+esc(x[2]);
-      v.innerHTML='<h2>Cuéntame cómo la haces</h2><p>Pulsa y di <b>qué lleva</b> y <b>cuánto sale</b>. Puedes hacerlo en varias veces, poco a poco.</p><p>Ejemplo: «10 kilos de cebolla».<br>Al final: «salen 6 litros».</p>'+habla('bases/'+x[0],'Hablar');return}
+    if(b){const mn=b[1]==='menu',x=(mn?N:B).find(q=>q[0]===b[2]);$('tit').innerHTML=x[1]+' '+esc(x[2]);
+      v.innerHTML=mn?'<h2>Cuéntame qué lleva</h2><p>Pulsa y di <b>los platos que más salen</b> de este menú y <b>cuánto pones de cada uno</b>. Puedes hacerlo en varias veces.</p><p>Ejemplo: «primero, ensalada de queso de cabra, 80 gramos de queso».</p>'+habla('menus/'+x[0],'Hablar'):'<h2>Cuéntame cómo la haces</h2><p>Pulsa y di <b>qué lleva</b> y <b>cuánto sale</b>. Puedes hacerlo en varias veces, poco a poco.</p><p>Ejemplo: «10 kilos de cebolla».<br>Al final: «salen 6 litros».</p>'+habla('bases/'+x[0],'Hablar');return}
     $('tit').innerHTML='Pesar platos<small>2 platos al día</small>';
     const tile=(a,i,n,s,f)=>'<button class="p'+(f?' fin':'')+'" data-go="'+a+'"><i>'+i+'</i>'+n+'<small>'+s+'</small></button>';
-    v.innerHTML='<h2>Platos</h2><div class="g">'+D.map(x=>{const l=ings(x),c=l.filter(k=>hecho(get(P('platos/'+x[0]+'/i-'+k)))).length,f=c===l.length;return tile('plato/'+x[0],x[1],esc(x[2]),f?'✓ Hecho':c?c+' de '+l.length:'Empezar',f)}).join('')+'</div>'+
-      '<h2>Limpieza</h2><p>Pesa <b>antes</b> y <b>después</b> de limpiar.</p>'+L.map(k=>{const r=get(P('limpieza/'+k))||{};const f=r.antes!=null&&r.despues!=null;
+    v.innerHTML=['Platos','Bebidas'].map((t,j)=>'<h2>'+t+'</h2>'+(j?'<p>Lo que se sirve en cada consumición.</p>':'')+'<div class="g">'+D.filter(x=>!!x[4]===!!j).map(x=>{const l=ings(x),c=l.filter(k=>hecho(get(P('platos/'+x[0]+'/i-'+k)))).length,f=c===l.length;return tile('plato/'+x[0],x[1],esc(x[2]),f?'✓ Hecho':c?c+' de '+l.length:'Empezar',f)}).join('')+'</div>').join('')+
+      '<h2>Menús</h2><p>Aquí solo tienes que hablar.</p><div class="g">'+N.map(x=>{const c=Object.keys(hijos(P('menus/'+x[0]+'/notas'))).length;return tile('menu/'+x[0],x[1],esc(x[2]),c?c+(c>1?' notas':' nota'):'Hablar',c)}).join('')+'</div>'+
+      '<h2>Limpieza</h2><p>Pesa <b>antes</b> y <b>después</b> de limpiar.</p><div class="li2">'+L.map(k=>{const r=get(P('limpieza/'+k))||{};const f=r.antes!=null&&r.despues!=null;
         return '<button class="li'+(f?' fin':'')+'" data-l="'+k+'"><i>'+I[k][0]+'</i><span>'+I[k][1].replace(' entera','')+'</span><b>'+(f?r.antes+' → '+r.despues+' g':r.antes!=null?r.antes+' → ?':'—')+'</b></button>'}).join('')+
-      '<h2>Salsas y caldos</h2><p>Aquí solo tienes que hablar.</p><div class="g">'+B.map(x=>{const c=Object.keys(hijos(P('bases/'+x[0]+'/notas'))).length;return tile('base/'+x[0],x[1],esc(x[2]),c?c+(c>1?' notas':' nota'):'Hablar',c)}).join('')+'</div>';
+      '</div><h2>Salsas y caldos</h2><p>Aquí solo tienes que hablar.</p><div class="g">'+B.map(x=>{const c=Object.keys(hijos(P('bases/'+x[0]+'/notas'))).length;return tile('base/'+x[0],x[1],esc(x[2]),c?c+(c>1?' notas':' nota'):'Hablar',c)}).join('')+'</div>';
   }
   function habla(p,t){
     const o=hijos(P(p+'/notas'));
@@ -109,7 +115,7 @@ p{font-size:18px;line-height:1.45;margin:8px 0}
       if(n>r.antes){toast('Después no puede pesar más que antes ('+r.antes+' g)');return}
       r.despues=n;r.t=Date.now();put(p,r);cierra();toast('Guardado');return;
     }
-    const rac=get(P('platos/'+pad.d[0]+'/raciones')),x=n/rac,max=pad.u==='unidades'?6:1500;
+    const rac=get(P('platos/'+pad.d[0]+'/raciones')),x=n/rac,max=pad.u==='unidades'?12:1500;
     if(x>max&&!confirm(n+' '+pad.u+' para '+rac+(rac>1?' raciones':' ración')+'. ¿Está bien?'))return;
     put(P('platos/'+pad.d[0]+'/i-'+pad.k),{v:n,u:pad.u,t:Date.now()});sigue(pad.d,pad.k);
   }

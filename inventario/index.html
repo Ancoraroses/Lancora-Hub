@@ -33,6 +33,8 @@ input[type=search],.txt{width:100%;padding:14px 16px;border-radius:12px;border:2
 h2{font-family:ui-serif,Georgia,serif;font-size:23px;margin:26px 0 4px}
 p{line-height:1.5}
 </style>
+<style id="ancha">/* pantalla ancha 16:9 */
+@media (min-width:1000px) and (min-aspect-ratio:4/3){#home{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:0 16px}#home>h2,#home>p{grid-column:1/-1}#items{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:0 14px;align-items:start}#items>.err,#items>.vacio{grid-column:1/-1}.chips{flex-wrap:wrap}#lista>.card{max-width:640px;margin-left:auto;margin-right:auto}}</style>
 </head>
 <body>
 <div class="top"><button class="back" id="back" hidden aria-label="Volver">←</button><h1 id="tit">Inventario de bebidas</h1></div>
