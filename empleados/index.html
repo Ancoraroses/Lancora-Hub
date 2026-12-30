@@ -119,6 +119,14 @@
 
   <div class="tiles">
     <div class="sec">Cada día</div>
+    <a class="tile" href="https://ancoraroses.github.io/Lancora-Hub/objetivo/" style="border-color:var(--gold)">
+      <div class="icon">🎯</div>
+      <div class="body">
+        <div class="name" id="objN">Objetivo del equipo</div>
+        <div class="desc" id="objD">Cómo va la semana, el reto de hoy y un consejo.</div>
+      </div>
+      <div class="arrow">→</div>
+    </a>
     <a class="tile" href="https://ancoraroses.github.io/Lancora-Hub/carta-hoy/" style="border-color:var(--gold)">
  <div class="icon">🍽️</div>
  <div class="body">
@@ -190,5 +198,11 @@
 
   <div class="footnote">L'Àncora Roses — herramientas de uso interno para el equipo.</div>
 </div>
+<script src="../comun/objetivo.js"></script>
+<script>
+OBJ.leer().then(function(D){var h=OBJ.hoyMad(),S=(D.semanas||{})[OBJ.lunes(h)],R=D.hoy&&D.hoy.f===h&&D.hoy.r;
+  if(S&&S.t!=null)document.getElementById('objN').textContent='Semana: '+S.t+' % del objetivo'+(S.t>=100?' 🏆':'');
+  if(R)document.getElementById('objD').textContent='Reto de hoy: '+R.n+', vender '+R.o+'.';}).catch(function(){});
+</script>
 </body>
 </html>
