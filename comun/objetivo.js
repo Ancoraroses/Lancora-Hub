@@ -75,6 +75,7 @@ window.OBJ=(function(){
     return up;
   }
   async function registrar(d){
+    if(typeof firebase!=='undefined'&&firebase.apps.length)await new Promise(k=>{const t=setTimeout(k,6000);firebase.auth().onAuthStateChanged(()=>{clearTimeout(t);k()})});
     if(typeof firebase==='undefined'||!firebase.apps.length||!firebase.auth().currentUser)throw new Error('Sin sesión: abrir /objetivo/?registrar=1 con la cuenta del restaurante');
     const up=calcula(await leer(),d);up.act=firebase.database.ServerValue.TIMESTAMP;
     await firebase.database().ref(RUTA).update(up);return JSON.stringify(up);
