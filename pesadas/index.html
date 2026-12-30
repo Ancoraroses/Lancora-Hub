@@ -55,7 +55,7 @@ p{font-size:18px;line-height:1.45;margin:8px 0}
   const {init,get,put,hijos,toast,esc,slug,voz,$}=H;
   const LOTE='2026-12';
   // Ingredientes: [icono, nombre, unidad]. Base: fichas de 2018 y carta 2026. Lo que un plato no lleva se marca «NO LLEVA».
-  const I={arroz:['🍚','Arroz'],fideo:['🍜','Fideos'],gamba:['🦐','Gambas'],cigala:['🦞','Cigalas'],sepia:['🦑','Sepia'],calamar:['🦑','Calamar'],mejillon:['🦪','Mejillones'],almeja:['🐚','Almejas'],pimiento:['🫑','Pimiento verde'],sofrito:['🥘','Sofrito'],fumet:['🍲','Caldo de pescado','ml'],aceite:['🫒','Aceite','ml'],picada:['🥜','Picada'],tinta:['⚫','Tinta'],butifarra:['🌭','Butifarra'],perol:['🥓','Butifarra de perol'],alcachofa:['🥬','Alcachofas'],allioli:['🧄','Allioli'],harina:['🌾','Harina'],albahaca:['🌿','Mahonesa de albahaca'],limon:['🍋','Limón'],ajo:['🧄','Ajo y perejil'],guarn:['🥗','Guarnición'],dorada:['🐟','Dorada entera'],carne:['🥩','Hamburguesa (carne)'],huevo:['🥚','Huevo','unidades'],patata:['🥔','Patatas'],ensalada:['🥗','Ensalada'],pan:['🍞','Pan'],brava:['🌶️','Salsa brava'],jamon:['🍖','Jamón'],tomate:['🍅','Tomate'],atun:['🐟','Atún'],sesamo:['⚪','Sésamo'],salsat:['🥣','Salsa del tataki'],tallarina:['🐚','Tallarinas'],esperanza:['🥣','Salsa de Esperanza'],pescado:['🐟','Pescado del suquet'],tortita:['🦐','Tortillitas','unidades'],croqueta:['🥟','Croquetas','unidades'],cerveza:['🍺','Cerveza','ml'],lolea:['🍷','Lolea tinta','ml'],fruta:['🍊','Fruta'],cafe:['☕','Café molido'],azucar:['🍬','Azúcar']};
+  const I={arroz:['🍚','Arroz'],fideo:['🍜','Fideos'],gamba:['🦐','Gambas','unidades'],cigala:['🦞','Cigalas','unidades'],sepia:['🦑','Sepia'],calamar:['🦑','Calamar'],mejillon:['🦪','Mejillones','unidades'],almeja:['🐚','Almejas'],pimiento:['🫑','Pimiento verde'],sofrito:['🥘','Sofrito'],fumet:['🍲','Caldo de pescado','ml'],aceite:['🫒','Aceite','ml'],picada:['🥜','Picada'],tinta:['⚫','Tinta'],butifarra:['🌭','Butifarra'],perol:['🥓','Butifarra de perol'],alcachofa:['🥬','Alcachofas'],allioli:['🧄','Allioli'],harina:['🌾','Harina'],albahaca:['🌿','Mahonesa de albahaca'],limon:['🍋','Limón'],ajo:['🧄','Ajo y perejil'],guarn:['🥗','Guarnición'],dorada:['🐟','Dorada entera'],carne:['🥩','Hamburguesa (carne)'],huevo:['🥚','Huevo','unidades'],patata:['🥔','Patatas'],ensalada:['🥗','Ensalada'],pan:['🍞','Pan'],brava:['🌶️','Salsa brava'],jamon:['🍖','Jamón'],tomate:['🍅','Tomate'],atun:['🐟','Atún'],sesamo:['⚪','Sésamo'],salsat:['🥣','Salsa del tataki'],tallarina:['🐚','Tallarinas'],esperanza:['🥣','Salsa de Esperanza'],pescado:['🐟','Pescado del suquet'],tortita:['🦐','Tortillitas','unidades'],croqueta:['🥟','Croquetas','unidades'],cerveza:['🍺','Cerveza','ml'],lolea:['🍷','Lolea tinta','ml'],fruta:['🍊','Fruta'],cafe:['☕','Café molido'],azucar:['🍬','Azúcar']};
   const D=[['paella-marinera','🥘','Paella marinera','arroz gamba cigala sepia mejillon almeja pimiento sofrito fumet aceite'],['arros-mar-muntanya','🌭','Arroz mar y montaña','arroz butifarra perol alcachofa gamba almeja sofrito fumet aceite'],['arros-negre','⚫','Arroz negro','arroz sepia almeja cigala pimiento picada sofrito tinta fumet aceite'],['fideua','🍜','Fideuá','fideo sepia almeja picada sofrito allioli fumet aceite'],['calamar-andalusa','🦑','Calamar andaluza','calamar harina albahaca limon'],['calamar-planxa','🔥','Calamar plancha','calamar aceite ajo guarn'],['orada-planxa','🐟','Dorada plancha','dorada guarn aceite ajo'],['hamburguesa','🍔','Hamburguesa','carne huevo patata ensalada pan'],['braves','🥔','Patatas bravas','patata brava allioli'],['jamon-guijuelo','🍖','Jamón Guijuelo','jamon pan tomate aceite'],
     ['suquet','🍲','Suquet','pescado gamba cigala mejillon almeja patata sofrito picada fumet aceite'],['tataki','🐟','Tataki de atún','atun sesamo salsat guarn aceite'],['tallarinas','🐚','Tallarinas plancha','tallarina esperanza ajo aceite'],['tortitas','🦐','Tortillitas de camarones','tortita aceite guarn limon'],['croquetas-mix','🥟','Croquetas mix','croqueta aceite guarn'],
     ['amstel-barril','🍺','Amstel de barril','cerveza',1],['lolea-tinta','🍷','Lolea tinta','lolea fruta',1],['cafe-espresso','☕','Café espresso','cafe azucar',1]];
@@ -65,7 +65,9 @@ p{font-size:18px;line-height:1.45;margin:8px 0}
   let ruta='',pad=null,oye=false,escribe=false;
   const P=p=>LOTE+'/'+p,uni=k=>I[k][2]||'g';
   const ings=d=>d[3].split(' ');
-  const hecho=v=>!!v&&(v.v!=null||v.no===true);
+  const Z=['gamba','cigala','mejillon'];
+  // Un dato guardado en otra unidad (p. ej. gambas en gramos) no vale: se vuelve a pedir.
+  const hecho=(v,k)=>!!v&&(v.no===true||(v.v!=null&&(v.u||'g')===uni(k)));
   const R=()=>{const m=ruta.match(/^plato\/(.+)/);return m&&D.find(d=>d[0]===m[1])};
   function draw(){
     const d=R(),b=ruta.match(/^(base|menu)\/(.+)/),v=$('v');$('back').hidden=!ruta;
@@ -73,8 +75,8 @@ p{font-size:18px;line-height:1.45;margin:8px 0}
       const n=get(P('platos/'+d[0]+'/raciones'));
       $('tit').innerHTML=d[1]+' '+esc(d[2]);
       v.innerHTML='<h2>1. ¿Para cuántos?</h2><p>'+(d[4]?'Consumiciones que has medido juntas.':'Raciones que has pesado juntas.')+'</p><div class="rac">'+[1,2,3,4,6].map(x=>'<button data-r="'+x+'" class="'+(n===x?'on':'')+'">'+x+'</button>').join('')+'</div>'+
-        (n?'<h2>2. Pesa y pon el número</h2><p>'+(d[4]?'Lo que se sirve normalmente. Si hay varios tamaños, mide el más vendido y di los otros abajo.':'En crudo y limpio, como entra en el plato.')+'</p><div class="li2">'+ings(d).map(k=>{const r=get(P('platos/'+d[0]+'/i-'+k));
-          return '<button class="li'+(hecho(r)?(r.no?' fin no':' fin'):'')+'" data-k="'+k+'"><i>'+I[k][0]+'</i><span>'+I[k][1]+'</span><b>'+(hecho(r)?(r.no?'No lleva':r.v+' '+uni(k)):'—')+'</b></button>'}).join('')+
+        (n?'<h2>2. Pesa o cuenta y pon el número</h2><p>'+(d[4]?'Lo que se sirve normalmente. Si hay varios tamaños, mide el más vendido y di los otros abajo.':'En crudo y limpio, como entra en el plato.')+'</p><div class="li2">'+ings(d).map(k=>{const r=get(P('platos/'+d[0]+'/i-'+k));
+          return '<button class="li'+(hecho(r,k)?(r.no?' fin no':' fin'):'')+'" data-k="'+k+'"><i>'+I[k][0]+'</i><span>'+I[k][1]+'</span><b>'+(hecho(r,k)?(r.no?'No lleva':r.v+' '+uni(k)):'—')+'</b></button>'}).join('')+
           '</div><h2>¿Lleva algo más?</h2>'+habla('platos/'+d[0],'Dilo: «sal, 5 gramos»'):'');
       return;
     }
@@ -82,8 +84,9 @@ p{font-size:18px;line-height:1.45;margin:8px 0}
       v.innerHTML=mn?'<h2>Cuéntame qué lleva</h2><p>Pulsa y di <b>los platos que más salen</b> de este menú y <b>cuánto pones de cada uno</b>. Puedes hacerlo en varias veces.</p><p>Ejemplo: «primero, ensalada de queso de cabra, 80 gramos de queso».</p>'+habla('menus/'+x[0],'Hablar'):'<h2>Cuéntame cómo la haces</h2><p>Pulsa y di <b>qué lleva</b> y <b>cuánto sale</b>. Puedes hacerlo en varias veces, poco a poco.</p><p>Ejemplo: «10 kilos de cebolla».<br>Al final: «salen 6 litros».</p>'+habla('bases/'+x[0],'Hablar');return}
     $('tit').innerHTML='Pesar platos<small>2 platos al día</small>';
     const tile=(a,i,n,s,f)=>'<button class="p'+(f?' fin':'')+'" data-go="'+a+'"><i>'+i+'</i>'+n+'<small>'+s+'</small></button>';
-    v.innerHTML=['Platos','Bebidas'].map((t,j)=>'<h2>'+t+'</h2>'+(j?'<p>Lo que se sirve en cada consumición.</p>':'')+'<div class="g">'+D.filter(x=>!!x[4]===!!j).map(x=>{const l=ings(x),c=l.filter(k=>hecho(get(P('platos/'+x[0]+'/i-'+k)))).length,f=c===l.length;return tile('plato/'+x[0],x[1],esc(x[2]),f?'✓ Hecho':c?c+' de '+l.length:'Empezar',f)}).join('')+'</div>').join('')+
+    v.innerHTML=['Platos','Bebidas'].map((t,j)=>'<h2>'+t+'</h2>'+(j?'<p>Lo que se sirve en cada consumición.</p>':'')+'<div class="g">'+D.filter(x=>!!x[4]===!!j).map(x=>{const l=ings(x),c=l.filter(k=>hecho(get(P('platos/'+x[0]+'/i-'+k)),k)).length,f=c===l.length;return tile('plato/'+x[0],x[1],esc(x[2]),f?'✓ Hecho':c?c+' de '+l.length:'Empezar',f)}).join('')+'</div>').join('')+
       '<h2>Menús</h2><p>Aquí solo tienes que hablar.</p><div class="g">'+N.map(x=>{const c=Object.keys(hijos(P('menus/'+x[0]+'/notas'))).length;return tile('menu/'+x[0],x[1],esc(x[2]),c?c+(c>1?' notas':' nota'):'Hablar',c)}).join('')+'</div>'+
+      '<h2>Peso de 10 piezas</h2><p>Solo una vez. Pesa <b>10 piezas enteras</b>, como llegan, sin limpiar.</p><div class="li2">'+Z.map(k=>{const r=get(P('piezas/'+k)),f=!!r&&r.g10!=null;return '<button class="li'+(f?' fin':'')+'" data-z="'+k+'"><i>'+I[k][0]+'</i><span>10 '+I[k][1].toLowerCase()+'</span><b>'+(f?r.g10+' g':'—')+'</b></button>'}).join('')+'</div>'+
       '<h2>Limpieza</h2><p>Pesa <b>antes</b> y <b>después</b> de limpiar.</p><div class="li2">'+L.map(k=>{const r=get(P('limpieza/'+k))||{};const f=r.antes!=null&&r.despues!=null;
         return '<button class="li'+(f?' fin':'')+'" data-l="'+k+'"><i>'+I[k][0]+'</i><span>'+I[k][1].replace(' entera','')+'</span><b>'+(f?r.antes+' → '+r.despues+' g':r.antes!=null?r.antes+' → ?':'—')+'</b></button>'}).join('')+
       '</div><h2>Salsas y caldos</h2><p>Aquí solo tienes que hablar.</p><div class="g">'+B.map(x=>{const c=Object.keys(hijos(P('bases/'+x[0]+'/notas'))).length;return tile('base/'+x[0],x[1],esc(x[2]),c?c+(c>1?' notas':' nota'):'Hablar',c)}).join('')+'</div>';
@@ -101,14 +104,16 @@ p{font-size:18px;line-height:1.45;margin:8px 0}
   function pinta(){
     const u=pad.u;
     $('pad').innerHTML='<div class="pin"><div class="ph"><i>'+I[pad.k][0]+'</i><span>'+I[pad.k][1]+'<small>'+pad.sub+'</small></span><button data-x aria-label="Cerrar">✕</button></div><div class="val">'+(pad.n||'0')+'<small>'+u+'</small></div><div class="k">'+
-      ['1','2','3','4','5','6','7','8','9','C','0','⌫'].map(x=>'<button data-t="'+x+'">'+x+'</button>').join('')+'</div><div class="pf"><button class="no" data-no>'+(pad.l?'DEJAR':'NO LLEVA')+'</button><button class="si" data-ok>✓ GUARDAR</button></div></div>';
+      ['1','2','3','4','5','6','7','8','9','C','0','⌫'].map(x=>'<button data-t="'+x+'">'+x+'</button>').join('')+'</div><div class="pf"><button class="no" data-no>'+(pad.l||pad.z?'DEJAR':'NO LLEVA')+'</button><button class="si" data-ok>✓ GUARDAR</button></div></div>';
   }
   function abreIng(d,k){const r=get(P('platos/'+d[0]+'/raciones'));abrePad({d,k,u:uni(k),n:String((get(P('platos/'+d[0]+'/i-'+k))||{}).v||''),sub:'Para '+r+(r>1?' raciones':' ración')})}
   function abreLim(k){const r=get(P('limpieza/'+k))||{},f=r.antes!=null&&r.despues==null?'despues':'antes';abrePad({l:true,k,f,u:'g',sub:f==='antes'?'ANTES de limpiar':'DESPUÉS de limpiar · antes: '+r.antes+' g'})}
-  function sigue(d,k){const l=ings(d),i=l.indexOf(k),q=l.slice(i+1).concat(l.slice(0,i)).find(x=>!hecho(get(P('platos/'+d[0]+'/i-'+x))));
+  function abrePz(k){abrePad({z:true,k,u:'g',n:String((get(P('piezas/'+k))||{}).g10||''),sub:'Peso de 10 piezas enteras'})}
+  function sigue(d,k){const l=ings(d),i=l.indexOf(k),q=l.slice(i+1).concat(l.slice(0,i)).find(x=>!hecho(get(P('platos/'+d[0]+'/i-'+x)),x));
     if(q)abreIng(d,q);else{cierra();toast('¡Plato terminado! 👏')}}
   function ok(){
     const n=parseInt(pad.n,10);if(!n){toast('Pon el número');return}
+    if(pad.z){put(P('piezas/'+pad.k),{g10:n,t:Date.now()});cierra();toast('Guardado');return}
     if(pad.l){
       const p=P('limpieza/'+pad.k),r=Object.assign({},get(p)||{});
       if(pad.f==='antes'){put(p,{antes:n,t:Date.now()});const k=pad.k;toast('Ahora límpialo y pésalo otra vez');cierra();return void k}
@@ -127,15 +132,16 @@ p{font-size:18px;line-height:1.45;margin:8px 0}
     if(pad){
       if(q('[data-t]')){const t=b.dataset.t;pad.n=t==='C'?'':t==='⌫'?pad.n.slice(0,-1):(pad.n+t).replace(/^0+/,'').slice(0,5);pinta()}
       else if(q('[data-x]'))cierra();
-      else if(q('[data-no]')){if(pad.l)cierra();else{put(P('platos/'+pad.d[0]+'/i-'+pad.k),{no:true,t:Date.now()});sigue(pad.d,pad.k)}}
+      else if(q('[data-no]')){if(pad.l||pad.z)cierra();else{put(P('platos/'+pad.d[0]+'/i-'+pad.k),{no:true,t:Date.now()});sigue(pad.d,pad.k)}}
       else if(q('[data-ok]'))ok();
       return;
     }
     if(q('[data-go]')){history.pushState(1,'');ir(b.dataset.go)}
     else if(q('[data-r]')){const d=R(),p=P('platos/'+d[0]+'/raciones'),a=get(p),n=+b.dataset.r;
-      if(a&&a!==n&&ings(d).some(k=>hecho(get(P('platos/'+d[0]+'/i-'+k))))&&!confirm('¿Los pesos que ya has puesto son para '+n+'?'))return;
+      if(a&&a!==n&&ings(d).some(k=>hecho(get(P('platos/'+d[0]+'/i-'+k)),k))&&!confirm('¿Los pesos que ya has puesto son para '+n+'?'))return;
       put(p,n);if(!a)abreIng(d,ings(d)[0])}
     else if(q('[data-k]'))abreIng(R(),b.dataset.k);
+    else if(q('[data-z]'))abrePz(b.dataset.z);
     else if(q('[data-l]'))abreLim(b.dataset.l);
     else if(q('[data-del]')){if(confirm('¿Borrar esta nota?'))put(P(b.dataset.del),null)}
     else if(q('[data-tx]')){nota(b.dataset.tx,$('tx').value);escribe=false;draw()}
